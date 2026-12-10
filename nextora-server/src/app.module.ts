@@ -1,6 +1,8 @@
+import { AuthenticationModule } from '@nestjs/authentication';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './auth/auth.module.js';
 import { envSchema, type Env } from './config/env.js';
 import { buildDataSourceOptions } from './database/data-source-options.js';
 import { HealthModule } from './health/health.module.js';
@@ -27,7 +29,20 @@ import { UsersModule } from './users/users.module.js';
         autoLoadEntities: true,
       }),
     }),
+    AuthenticationModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => ({
+        session: {
+          absoluteTtl: '14d',
+          idleTtl: '3d',
+          // The web app runs on another origin than the API, so its pages
+          // need to be allowed to use the session cookie for unsafe requests.
+          trustedOrigins: [config.get('CORS_ORIGIN', { infer: true })],
+        },
+      }),
+    }),
     UsersModule,
+    AuthModule,
     HealthModule,
   ],
 })
