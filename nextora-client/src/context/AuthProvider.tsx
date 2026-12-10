@@ -12,7 +12,7 @@ function loadUser(): User | null {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(loadUser)
 
-  // TODO: zameniti pozivom ka backend API-ju kada bude spreman
+  // TODO: replace with a call to the backend API once it is ready
   const login = async (email: string, _password: string) => {
     const fakeUser: User = { id: '1', email, name: email.split('@')[0] ?? email }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fakeUser))
