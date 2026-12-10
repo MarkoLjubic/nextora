@@ -4,6 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { envSchema, type Env } from "./config/env.js";
 import { buildDataSourceOptions } from "./database/data-source-options.js";
 import { HealthModule } from "./health/health.module.js";
+import { UsersModule } from "./users/users.module.js";
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { HealthModule } from "./health/health.module.js";
         autoLoadEntities: true,
       }),
     }),
+    UsersModule,
     HealthModule,
   ],
 })

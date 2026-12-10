@@ -14,6 +14,10 @@ export function buildDataSourceOptions(
 ): DataSourceOptions {
   return {
     type: "postgres",
+    // Makes uuid primary keys default to gen_random_uuid(), which Postgres 13+
+    // has in core. The uuid-ossp default would need an extension the driver can
+    // only create with superuser rights.
+    uuidExtension: "pgcrypto",
     host: connection.host,
     port: connection.port,
     username: connection.username,
