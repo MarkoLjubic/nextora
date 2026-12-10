@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module.js';
+import { EmailTokenEntity, SessionEntity } from './authentication.entity.js';
 import { SessionAuth } from './session-auth.provider.js';
+import { TypeOrmAuthenticationStore } from './typeorm-authentication.store.js';
 
 @Module({
-  imports: [UsersModule],
-  providers: [SessionAuth],
+  imports: [
+    UsersModule,
+    TypeOrmModule.forFeature([SessionEntity, EmailTokenEntity]),
+  ],
+  providers: [SessionAuth, TypeOrmAuthenticationStore],
 })
 export class AuthModule {}
