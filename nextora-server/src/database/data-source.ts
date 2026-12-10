@@ -1,7 +1,7 @@
-import { config as loadEnvFile } from "dotenv";
-import { DataSource } from "typeorm";
-import { envSchema } from "../config/env.js";
-import { buildDataSourceOptions } from "./data-source-options.js";
+import { config as loadEnvFile } from 'dotenv';
+import { DataSource } from 'typeorm';
+import { envSchema } from '../config/env.js';
+import { buildDataSourceOptions } from './data-source-options.js';
 
 loadEnvFile({ quiet: true });
 

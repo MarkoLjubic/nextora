@@ -1,11 +1,11 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get } from '@nestjs/common';
 import {
   HealthCheck,
   HealthCheckService,
   TypeOrmHealthIndicator,
-} from "@nestjs/terminus";
+} from '@nestjs/terminus';
 
-@Controller("health")
+@Controller('health')
 export class HealthController {
   constructor(
     private readonly health: HealthCheckService,
@@ -16,7 +16,7 @@ export class HealthController {
   @HealthCheck()
   check() {
     return this.health.check([
-      () => this.database.pingCheck("database").withTimeout(1500),
+      () => this.database.pingCheck('database').withTimeout(1500),
     ]);
   }
 }
