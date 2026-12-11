@@ -1,9 +1,16 @@
 import { AuthenticationModule } from '@nestjs/authentication';
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { LogMailTransport, MailModule, SmtpTransport } from '@nestjs/mail';
+import {
+  minutes,
+  normalizeIp,
+  ThrottlerGuard,
+  ThrottlerModule,
+} from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { accountEmail } from './auth/account-email.js';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema, type Env } from './config/env.js';
 import { buildDataSourceOptions } from './database/data-source-options.js';
@@ -31,6 +38,21 @@ import { UsersModule } from './users/users.module.js';
         autoLoadEntities: true,
       }),
     }),
+    ThrottlerModule.forRoot([
+      // Per IP address, on every route.
+      { name: 'default', ttl: minutes(1), limit: 100 },
+      // Per address and IP address, wherever a body names an account. A limit
+      // per IP address alone is too coarse for sign-in: an office or a mobile
+      // carrier puts many people behind one address, so it cannot be low
+      // enough to stop one client guessing at one account.
+      {
+        name: 'account',
+        ttl: minutes(15),
+        limit: 5,
+        skipIf: (context) => !accountEmail(context.switchToHttp().getRequest()),
+        getTracker: (req) => `${accountEmail(req)}|${normalizeIp(req.ip)}`,
+      },
+    ]),
     MailModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => {
@@ -71,6 +93,10 @@ import { UsersModule } from './users/users.module.js';
     // Without it the Zod schemas on @Body() are types and nothing more: no
     // request body would actually be checked.
     { provide: APP_PIPE, useValue: new StandardSchemaValidationPipe() },
+    // Global guards run in module order and this is the root module, so the
+    // throttler runs before authentication: a guessed credential costs a
+    // request from the limit rather than only earning a 401.
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
   ],
 })
 export class AppModule {}

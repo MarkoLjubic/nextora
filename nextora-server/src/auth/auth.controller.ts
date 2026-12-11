@@ -7,6 +7,7 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { hours, minutes, SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { User } from '../users/user.js';
 import {
   signInSchema,
@@ -30,6 +31,10 @@ export class AuthController {
     private readonly signInService: SignInService,
   ) {}
 
+  // Every sign-up names a new address, so the per-account limit would only
+  // punish someone whose password keeps failing the rules.
+  @SkipThrottle({ account: true })
+  @Throttle({ default: { limit: 10, ttl: hours(1) } })
   @Post('sign-up')
   async signUp(@Body({ schema: signUpSchema }) body: SignUpDto): Promise<User> {
     const user = await this.credentialsService.register(body);
@@ -37,6 +42,10 @@ export class AuthController {
     return user;
   }
 
+  @Throttle({
+    default: { limit: 30, ttl: minutes(15) },
+    account: { limit: 5, ttl: minutes(15) },
+  })
   @Post('sign-in')
   @HttpCode(HttpStatus.OK)
   async signIn(@Body({ schema: signInSchema }) body: SignInDto): Promise<User> {

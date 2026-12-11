@@ -7,6 +7,8 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
+import { minutes, Throttle } from '@nestjs/throttler';
+import { accountEmail } from './account-email.js';
 import {
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -25,6 +27,14 @@ export class PasswordResetController {
    * registered gets the same 202, in the same time, as a real one: the route
    * cannot tell anyone who has an account.
    */
+  // Per address whatever the IP address, so nobody can fill a customer's inbox
+  // with reset links from one address or from many. Using the limit up only
+  // delays the customer's own request: the links already sent went to them,
+  // and any of those still works.
+  @Throttle({
+    default: { limit: 10, ttl: minutes(15) },
+    account: { limit: 3, ttl: minutes(15), getTracker: accountEmail },
+  })
   @Post('forgot')
   @HttpCode(HttpStatus.ACCEPTED)
   forgot(
