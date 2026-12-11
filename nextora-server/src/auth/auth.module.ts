@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module.js';
+import { AuthController } from './auth.controller.js';
 import { EmailTokenEntity, SessionEntity } from './authentication.entity.js';
+import { CredentialsService } from './credentials.service.js';
 import { SessionAuth } from './session-auth.provider.js';
 import { TypeOrmAuthenticationStore } from './typeorm-authentication.store.js';
 
@@ -10,6 +12,7 @@ import { TypeOrmAuthenticationStore } from './typeorm-authentication.store.js';
     UsersModule,
     TypeOrmModule.forFeature([SessionEntity, EmailTokenEntity]),
   ],
-  providers: [SessionAuth, TypeOrmAuthenticationStore],
+  controllers: [AuthController],
+  providers: [SessionAuth, TypeOrmAuthenticationStore, CredentialsService],
 })
 export class AuthModule {}

@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
+import { EmailAlreadyTakenError } from './email-already-taken.error.js';
 import { normalizeEmail } from './normalize-email.js';
 import { UserEntity } from './user.entity.js';
 import type { User } from './user.js';
+
+/** Postgres: unique_violation. */
+const UNIQUE_VIOLATION = '23505';
 
 export interface CreateUserInput {
   email: string;
@@ -20,30 +24,34 @@ export class UsersRepository {
     private readonly users: Repository<UserEntity>,
   ) {}
 
+  /** Throws `EmailAlreadyTakenError` when the address already has an account. */
   async create({
     email,
     name,
     passwordHash = null,
     emailVerified = false,
   }: CreateUserInput): Promise<User> {
-    const row = await this.users.save(
-      this.users.create({
-        email: normalizeEmail(email),
-        name,
-        passwordHash,
-        emailVerified,
-      }),
-    );
-    return toUser(row);
+    const normalized = normalizeEmail(email);
+    try {
+      const row = await this.users.save(
+        this.users.create({
+          email: normalized,
+          name,
+          passwordHash,
+          emailVerified,
+        }),
+      );
+      return toUser(row);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new EmailAlreadyTakenError(normalized);
+      }
+      throw error;
+    }
   }
 
   async findById(id: string): Promise<User | null> {
     const row = await this.users.findOneBy({ id });
-    return row ? toUser(row) : null;
-  }
-
-  async findByEmail(email: string): Promise<User | null> {
-    const row = await this.users.findOneBy({ email: normalizeEmail(email) });
     return row ? toUser(row) : null;
   }
 
@@ -66,3 +74,7 @@ const toUser = ({ id, email, name, emailVerified }: UserEntity): User => ({
   name,
   emailVerified,
 });
+
+const isUniqueViolation = (error: unknown): boolean =>
+  error instanceof QueryFailedError &&
+  (error.driverError as { code?: string }).code === UNIQUE_VIOLATION;
