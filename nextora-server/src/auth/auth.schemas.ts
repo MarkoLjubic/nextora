@@ -7,11 +7,16 @@ import { z } from 'zod';
  */
 const email = z.string().trim().pipe(z.email());
 
-/** The design asks for at least 8 characters, and says so on the form. */
+/**
+ * What a password has to be when one is being set, at sign-up or through a
+ * reset. The design asks for at least 8 characters and says so on the form.
+ */
+const newPassword = z.string().min(8).max(128);
+
 export const signUpSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email,
-  password: z.string().min(8).max(128),
+  password: newPassword,
 });
 export type SignUpDto = z.infer<typeof signUpSchema>;
 
@@ -21,3 +26,13 @@ export const signInSchema = z.object({
   password: z.string().min(1),
 });
 export type SignInDto = z.infer<typeof signInSchema>;
+
+export const forgotPasswordSchema = z.object({ email });
+export type ForgotPasswordDto = z.infer<typeof forgotPasswordSchema>;
+
+/** The token out of the mailed link, and the password it sets. */
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1),
+  password: newPassword,
+});
+export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;
