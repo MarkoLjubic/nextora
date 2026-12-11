@@ -5,6 +5,7 @@ import { AuthController } from './auth.controller.js';
 import { EmailTokenEntity, SessionEntity } from './authentication.entity.js';
 import { CredentialsService } from './credentials.service.js';
 import { SessionAuth } from './session-auth.provider.js';
+import { SessionController } from './session.controller.js';
 import { TypeOrmAuthenticationStore } from './typeorm-authentication.store.js';
 
 @Module({
@@ -12,7 +13,7 @@ import { TypeOrmAuthenticationStore } from './typeorm-authentication.store.js';
     UsersModule,
     TypeOrmModule.forFeature([SessionEntity, EmailTokenEntity]),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, SessionController],
   providers: [SessionAuth, TypeOrmAuthenticationStore, CredentialsService],
 })
 export class AuthModule {}
