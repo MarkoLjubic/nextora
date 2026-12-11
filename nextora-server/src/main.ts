@@ -8,11 +8,14 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService<Env, true>);
 
+  // One origin for three decisions: what CORS allows, whose pages may use the
+  // session cookie (session.trustedOrigins), and what passes CSRF protection.
+  // Let them drift apart and the web app gets a 403 on every POST.
+  const corsOrigin = config.get('CORS_ORIGIN', { infer: true });
+
   app.setGlobalPrefix('api');
-  app.enableCors({
-    origin: config.get('CORS_ORIGIN', { infer: true }),
-    credentials: true,
-  });
+  app.enableCors({ origin: corsOrigin, credentials: true });
+  app.enableCsrfProtection({ trustedOrigins: [corsOrigin] });
 
   const port = config.get('PORT', { infer: true });
   await app.listen(port);

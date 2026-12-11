@@ -1,6 +1,7 @@
 import { AuthenticationModule } from '@nestjs/authentication';
-import { Module } from '@nestjs/common';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_PIPE } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema, type Env } from './config/env.js';
@@ -44,6 +45,11 @@ import { UsersModule } from './users/users.module.js';
     UsersModule,
     AuthModule,
     HealthModule,
+  ],
+  providers: [
+    // Without it the Zod schemas on @Body() are types and nothing more: no
+    // request body would actually be checked.
+    { provide: APP_PIPE, useValue: new StandardSchemaValidationPipe() },
   ],
 })
 export class AppModule {}
