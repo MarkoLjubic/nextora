@@ -23,7 +23,6 @@ export function buildDataSourceOptions(
     username: connection.username,
     password: connection.password,
     database: connection.database,
-    entities: ['dist/**/*.entity.js'],
     migrations: ['dist/database/migrations/*.js'],
     migrationsTableName: 'migrations',
     synchronize: false,

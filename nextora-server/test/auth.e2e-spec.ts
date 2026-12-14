@@ -69,6 +69,17 @@ describe('Auth (e2e)', () => {
   const me = (cookie: string) =>
     api().get('/api/auth/me').set('Cookie', cookie);
 
+  // The entity glob belongs to the CLI data source alone. With it in the shared
+  // options too, a run from TypeScript built metadata for every table twice,
+  // from two different classes, and TypeORM had nothing to say about it.
+  it('registers each table exactly once', () => {
+    const tables = dataSource.entityMetadatas
+      .map((entity) => entity.tableName)
+      .sort();
+
+    expect(tables).toEqual(['email_tokens', 'sessions', 'users']);
+  });
+
   it('signs an account up, reports the user, and signs it out again', async () => {
     const email = address('sign-out');
 
