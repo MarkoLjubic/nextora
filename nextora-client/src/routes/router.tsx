@@ -1,8 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { ProtectedRoute } from './ProtectedRoute'
 import { Layout } from '../components/Layout'
-import { LoginPage } from '../pages/LoginPage'
-import { RegisterPage } from '../pages/RegisterPage'
+import { AuthPage } from '../features/auth/AuthPage'
 import { PrijavePage } from '../pages/PrijavePage'
 import { PrijavaDetailPage } from '../pages/PrijavaDetailPage'
 import { ProfilPage } from '../pages/ProfilPage'
@@ -10,8 +9,10 @@ import { NotFoundPage } from '../pages/NotFoundPage'
 
 export const router = createBrowserRouter([
   // Public routes
-  { path: '/login', element: <LoginPage /> },
-  { path: '/register', element: <RegisterPage /> },
+  // Both render the same card; the segmented control switches between them,
+  // so a deep link and the browser's back button both behave.
+  { path: '/login', element: <AuthPage /> },
+  { path: '/register', element: <AuthPage /> },
 
   // Protected routes – an unauthenticated visitor is sent to /login
   {
