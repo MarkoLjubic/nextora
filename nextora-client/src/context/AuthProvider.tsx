@@ -1,36 +1,59 @@
-import { useState, type ReactNode } from 'react'
-import { AuthContext } from './auth-context'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import * as authApi from '../services/auth'
+import type { SignUpInput } from '../services/auth'
 import type { User } from '../types/auth'
-
-const STORAGE_KEY = 'nextora_user'
-
-function loadUser(): User | null {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  return raw ? (JSON.parse(raw) as User) : null
-}
+import { AuthContext, type AuthStatus } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(loadUser)
+  const [user, setUser] = useState<User | null>(null)
+  const [status, setStatus] = useState<AuthStatus>('checking')
 
-  // TODO: replace with a call to the backend API once it is ready
-  const login = async (email: string, _password: string) => {
-    const fakeUser: User = {
-      id: '1',
-      email,
-      name: email.split('@')[0] ?? email,
-      emailVerified: false,
+  useEffect(() => {
+    let cancelled = false
+
+    const restore = async () => {
+      try {
+        const me = await authApi.getMe()
+        if (!cancelled) {
+          setUser(me)
+          setStatus('authenticated')
+        }
+      } catch {
+        // A 401 is the ordinary answer for a visitor with no session, and a
+        // server that cannot be reached is better met with the sign-in screen
+        // than with a page that never finishes loading.
+        if (!cancelled) {
+          setUser(null)
+          setStatus('anonymous')
+        }
+      }
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(fakeUser))
-    setUser(fakeUser)
-  }
 
-  const logout = () => {
-    localStorage.removeItem(STORAGE_KEY)
+    void restore()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    setUser(await authApi.signIn(email, password))
+    setStatus('authenticated')
+  }, [])
+
+  const signUp = useCallback(async (input: SignUpInput) => {
+    setUser(await authApi.signUp(input))
+    setStatus('authenticated')
+  }, [])
+
+  const signOut = useCallback(async () => {
+    await authApi.signOut()
     setUser(null)
-  }
+    setStatus('anonymous')
+  }, [])
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: user !== null, login, logout }}>
+    <AuthContext.Provider value={{ user, status, signIn, signUp, signOut }}>
       {children}
     </AuthContext.Provider>
   )

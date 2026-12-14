@@ -7,7 +7,7 @@ interface LocationState {
 }
 
 export function LoginPage() {
-  const { login, isAuthenticated } = useAuth()
+  const { signIn, status } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as LocationState | null)?.from?.pathname ?? '/prijave'
@@ -15,11 +15,11 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  if (isAuthenticated) return <Navigate to={from} replace />
+  if (status === 'authenticated') return <Navigate to={from} replace />
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    await login(email, password)
+    await signIn(email, password)
     navigate(from, { replace: true })
   }
 

@@ -2,11 +2,11 @@ import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 
 export function Layout() {
-  const { user, logout } = useAuth()
+  const { user, signOut } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await signOut()
     navigate('/login', { replace: true })
   }
 
@@ -18,7 +18,7 @@ export function Layout() {
           <Link to="/profil">Profil</Link>
         </nav>
         <div>
-          <span>{user?.email}</span> <button onClick={handleLogout}>Odjava</button>
+          <span>{user?.email}</span> <button onClick={() => void handleLogout()}>Odjava</button>
         </div>
       </header>
       <main className="main">
