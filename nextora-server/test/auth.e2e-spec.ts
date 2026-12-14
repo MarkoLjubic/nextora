@@ -9,8 +9,8 @@ import { PasswordResetMail } from '../src/auth/password-reset.mailer.js';
 
 // Needs the database running: docker compose up -d
 
-const PASSWORD = 'lozinka123';
-const NEW_PASSWORD = 'nova-lozinka1';
+const PASSWORD = 'river-stone-42';
+const NEW_PASSWORD = 'copper-kettle-7';
 
 /**
  * A separate address per spec. The throttler allows five attempts per account
@@ -118,7 +118,7 @@ describe('Auth (e2e)', () => {
       .send({
         name: 'Marko Petrović',
         email: address('short'),
-        password: 'kratka',
+        password: 'short',
       })
       .expect(400);
   });
@@ -151,7 +151,7 @@ describe('Auth (e2e)', () => {
     // One link, one password.
     await api()
       .post('/api/auth/password/reset')
-      .send({ token, password: 'treca-lozinka' })
+      .send({ token, password: 'third-password' })
       .expect(400);
   });
 
