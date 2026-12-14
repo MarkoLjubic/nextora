@@ -1,6 +1,10 @@
 import type { INestApplication } from '@nestjs/common';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { Test, type TestingModule } from '@nestjs/testing';
+import {
+  ThrottlerStorage,
+  type ThrottlerStorageService,
+} from '@nestjs/throttler';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
@@ -12,11 +16,7 @@ import { PasswordResetMail } from '../src/auth/password-reset.mailer.js';
 const PASSWORD = 'river-stone-42';
 const NEW_PASSWORD = 'copper-kettle-7';
 
-/**
- * A separate address per spec. The throttler allows five attempts per account
- * per quarter of an hour, and one shared address would spend that between the
- * specs instead of within the one that means to.
- */
+/** A separate address per spec, so none of them spends another's budget. */
 const address = (spec: string) => `marko+${spec}@example.com`;
 
 /**
@@ -34,6 +34,7 @@ describe('Auth (e2e)', () => {
   let moduleRef: TestingModule;
   let app: INestApplication<App>;
   let dataSource: DataSource;
+  let throttler: ThrottlerStorageService;
 
   beforeAll(async () => {
     moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -45,6 +46,7 @@ describe('Auth (e2e)', () => {
     app.setGlobalPrefix('api');
     await app.init();
     dataSource = moduleRef.get(DataSource);
+    throttler = moduleRef.get<ThrottlerStorageService>(ThrottlerStorage);
   });
 
   afterAll(async () => {
@@ -54,6 +56,12 @@ describe('Auth (e2e)', () => {
   beforeEach(async () => {
     await dataSource.query('TRUNCATE users, sessions, email_tokens');
     mailbox.clear();
+    // The rate limits are counted for the lifetime of the app, which outlives
+    // every spec here, so sign-up's ten per hour would run out as specs were
+    // added. onApplicationShutdown is the one public call that clears both the
+    // counters and the hit timestamps that restore them; increment() starts
+    // the sweep it stops again.
+    throttler.onApplicationShutdown();
   });
 
   const api = () => request(app.getHttpServer());
