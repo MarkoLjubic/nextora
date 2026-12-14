@@ -1,4 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
 import { Test, type TestingModule } from '@nestjs/testing';
 import {
@@ -9,7 +10,9 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
+import { configureApp } from '../src/configure-app.js';
 import { PasswordResetMail } from '../src/auth/password-reset.mailer.js';
+import type { Env } from '../src/config/env.js';
 
 // Needs the database running: docker compose up -d
 
@@ -35,6 +38,7 @@ describe('Auth (e2e)', () => {
   let app: INestApplication<App>;
   let dataSource: DataSource;
   let throttler: ThrottlerStorageService;
+  let corsOrigin: string;
 
   beforeAll(async () => {
     moduleRef = await Test.createTestingModule({ imports: [AppModule] })
@@ -43,10 +47,13 @@ describe('Auth (e2e)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    app.setGlobalPrefix('api');
+    configureApp(app);
     await app.init();
     dataSource = moduleRef.get(DataSource);
     throttler = moduleRef.get<ThrottlerStorageService>(ThrottlerStorage);
+    corsOrigin = moduleRef
+      .get(ConfigService<Env, true>)
+      .get('CORS_ORIGIN', { infer: true });
   });
 
   afterAll(async () => {
@@ -86,6 +93,26 @@ describe('Auth (e2e)', () => {
       .sort();
 
     expect(tables).toEqual(['email_tokens', 'sessions', 'users']);
+  });
+
+  // Deliberately not sign-up or sign-in: SignInService refuses a cross-origin
+  // sign-in itself, so a 403 there would pass with no CSRF protection at all.
+  // `forgot` changes state and signs nobody in, so only enableCsrfProtection
+  // can refuse it.
+  it('refuses a state-changing request posted from another site', async () => {
+    const email = address('csrf');
+
+    await api()
+      .post('/api/auth/password/forgot')
+      .set('Origin', 'https://evil.example.com')
+      .send({ email })
+      .expect(403);
+
+    await api()
+      .post('/api/auth/password/forgot')
+      .set('Origin', corsOrigin)
+      .send({ email })
+      .expect(202);
   });
 
   it('signs an account up, reports the user, and signs it out again', async () => {
