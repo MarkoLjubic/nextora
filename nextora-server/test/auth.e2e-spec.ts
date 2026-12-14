@@ -84,6 +84,14 @@ describe('Auth (e2e)', () => {
   const me = (cookie: string) =>
     api().get('/api/auth/me').set('Cookie', cookie);
 
+  const tokenCountFor = async (email: string): Promise<number> => {
+    const [row] = (await dataSource.query(
+      'SELECT count(*)::int AS count FROM email_tokens WHERE email = $1',
+      [email],
+    )) as { count: number }[];
+    return row.count;
+  };
+
   // The entity glob belongs to the CLI data source alone. With it in the shared
   // options too, a run from TypeScript built metadata for every table twice,
   // from two different classes, and TypeORM had nothing to say about it.
@@ -216,11 +224,26 @@ describe('Auth (e2e)', () => {
   });
 
   it('says nothing about an unknown address asking for a reset', async () => {
+    const unknown = address('unknown');
+    const known = address('silence');
+    await signUp(known).expect(201);
+
     await api()
       .post('/api/auth/password/forgot')
-      .send({ email: 'nobody@example.com' })
+      .send({ email: unknown })
       .expect(202);
+    // The same route for an address that does exist, as a barrier: it has the
+    // slower errand of the two — a lookup, a token and a mail — so once its
+    // mail has landed, the request before it has had its turn.
+    await api()
+      .post('/api/auth/password/forgot')
+      .send({ email: known })
+      .expect(202);
+    await vi.waitFor(() =>
+      mailbox.assertSent({ to: known, mail: PasswordResetMail }),
+    );
 
-    await vi.waitFor(() => expect(mailbox.mails).toHaveLength(0));
+    mailbox.assertNotSent({ to: unknown });
+    await expect(tokenCountFor(unknown)).resolves.toBe(0);
   });
 });
