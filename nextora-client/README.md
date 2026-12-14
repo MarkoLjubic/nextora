@@ -1,76 +1,35 @@
-# React + TypeScript + Vite
+# nextora-client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite frontend za Nextoru. Priča sa API-jem iz [`nextora-server`](../nextora-server).
 
-Currently, two official plugins are available:
+## Pokretanje
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev          # UI na localhost:5173
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+API mora da radi na `localhost:3000` (vidi `nextora-server/README.md`). Sesija je `HttpOnly`
+kolačić, pa svaki poziv ide sa `credentials: 'include'` — i zato server mora da pusti baš origin
+`http://localhost:5173`, što je njegov `CORS_ORIGIN`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Konfiguracija
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Podrazumevano se zove `http://localhost:3000/api`. Ako je API negde drugde, kopiraj
+`.env.example` u `.env.local` i izmeni `VITE_API_URL`.
+
+## Skripte
+
+| Komanda             | Šta radi                       |
+| ------------------- | ------------------------------ |
+| `npm run dev`       | dev server sa HMR-om           |
+| `npm run build`     | typecheck pa produkcioni build |
+| `npm run typecheck` | `tsc -b`                       |
+| `npm run lint`      | eslint                         |
+| `npm test`          | testovi (vitest)               |
+| `npm run format`    | prettier                       |
+
+## Dizajn
+
+`src/styles/nocturne.css` je vendorovan iz izvoza dizajna i ne menja se ručno — tokeni se menjaju u
+izvoru pa se fajl prekopira. Sve što aplikacija traži povrh sistema ide u `src/index.css`.

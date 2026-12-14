@@ -14,7 +14,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // TODO: replace with a call to the backend API once it is ready
   const login = async (email: string, _password: string) => {
-    const fakeUser: User = { id: '1', email, name: email.split('@')[0] ?? email }
+    const fakeUser: User = {
+      id: '1',
+      email,
+      name: email.split('@')[0] ?? email,
+      emailVerified: false,
+    }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fakeUser))
     setUser(fakeUser)
   }
