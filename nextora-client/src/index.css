@@ -1,37 +1,31 @@
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-}
+/* What this application needs on top of the design system. Colors, type and
+ * component classes come from styles/nocturne.css. */
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 24px;
-  border-bottom: 1px solid #ddd;
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--color-divider);
 }
 
 .header nav {
   display: flex;
-  gap: 16px;
+  gap: var(--space-6);
 }
 
 .main {
-  padding: 24px;
+  padding: var(--space-8);
 }
 
 .auth-page {
   max-width: 360px;
   margin: 80px auto;
-  padding: 0 16px;
+  padding: 0 var(--space-6);
 }
 
 .auth-page form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
 }
