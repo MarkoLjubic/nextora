@@ -9,11 +9,11 @@ import { ProfilPage } from '../pages/ProfilPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 
 export const router = createBrowserRouter([
-  // Javne rute
+  // Public routes
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
 
-  // Zaštićene rute – neautorizovan korisnik ide na /login
+  // Protected routes – an unauthenticated visitor is sent to /login
   {
     element: <ProtectedRoute />,
     children: [
