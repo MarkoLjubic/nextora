@@ -31,8 +31,9 @@ const renderPage = (entries = ['/login']) =>
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<AuthPage />} />
-          <Route path="/register" element={<p>registracija</p>} />
+          <Route path="/register" element={<AuthPage />} />
           <Route path="/prijave" element={<p>prijave</p>} />
+          <Route path="/profil" element={<p>profil</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -44,6 +45,19 @@ const signInWith = async (email: string, password: string) => {
     await userEvent.type(screen.getByLabelText('Lozinka'), password)
   }
   await userEvent.click(screen.getByRole('button', { name: /Prijavi se/ }))
+}
+
+const fillSignUp = async ({
+  repeated = 'copper-kettle-7',
+  terms = true,
+}: { repeated?: string; terms?: boolean } = {}) => {
+  await userEvent.type(screen.getByLabelText('Ime i prezime'), MARKO.name)
+  await userEvent.type(screen.getByLabelText('Email'), MARKO.email)
+  await userEvent.type(screen.getByLabelText('Lozinka'), 'copper-kettle-7')
+  await userEvent.type(screen.getByLabelText('Ponovi lozinku'), repeated)
+  if (terms) {
+    await userEvent.click(screen.getByRole('checkbox'))
+  }
 }
 
 describe('AuthPage', () => {
@@ -100,7 +114,7 @@ describe('AuthPage', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: 'Registracija' }))
 
-    expect(await screen.findByText('registracija')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Napravi nalog' })).toBeInTheDocument()
   })
 
   it('shows the notice a sign-out or a reset left behind', async () => {
@@ -118,5 +132,57 @@ describe('AuthPage', () => {
     )
 
     expect(await screen.findByText('Odjavljen si. Vidimo se uskoro.')).toBeInTheDocument()
+  })
+  it("registers an account and lands on the profile with the design's notice", async () => {
+    noSessionThen(json(MARKO, 201))
+    renderPage(['/register'])
+    await screen.findByRole('heading', { name: 'Napravi nalog' })
+
+    await fillSignUp()
+    await userEvent.click(screen.getByRole('button', { name: /Napravi nalog/ }))
+
+    expect(await screen.findByText('profil')).toBeInTheDocument()
+  })
+
+  it.each([
+    [{ repeated: 'copper-kettle-8' }, 'Lozinke se ne poklapaju.'],
+    [{ terms: false }, 'Potrebno je da prihvatiš uslove korišćenja.'],
+  ])('refuses %o before asking the API', async (broken, expected) => {
+    const fetchMock = noSessionThen()
+    renderPage(['/register'])
+    await screen.findByRole('heading', { name: 'Napravi nalog' })
+
+    await fillSignUp(broken)
+    await userEvent.click(screen.getByRole('button', { name: /Napravi nalog/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(expected)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('says the address is taken when the API answers 409', async () => {
+    noSessionThen(json({ message: 'Email already registered' }, 409))
+    renderPage(['/register'])
+    await screen.findByRole('heading', { name: 'Napravi nalog' })
+
+    await fillSignUp()
+    await userEvent.click(screen.getByRole('button', { name: /Napravi nalog/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Nalog sa ovim email-om već postoji.',
+    )
+  })
+
+  it('scores the password as it is typed', async () => {
+    noSessionThen()
+    renderPage(['/register'])
+    await screen.findByRole('heading', { name: 'Napravi nalog' })
+
+    expect(
+      screen.getByText('Koristi bar 8 karaktera, velika i mala slova i broj.'),
+    ).toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText('Lozinka'), 'Lozinka1!')
+
+    expect(await screen.findByText('Odlična lozinka')).toBeInTheDocument()
   })
 })

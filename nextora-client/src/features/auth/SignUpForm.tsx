@@ -1,0 +1,101 @@
+import { CircleNotch, UserPlus } from '@phosphor-icons/react'
+import { useState, type FormEvent } from 'react'
+import { useAuth } from '../../hooks/useAuth'
+import { AuthError } from './AuthNotice'
+import { errorMessage, validateSignUp } from './messages'
+import { PasswordField } from './PasswordField'
+import { PasswordStrength } from './PasswordStrength'
+import { TextField } from './TextField'
+
+export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
+  const { signUp } = useAuth()
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [repeatedPassword, setRepeatedPassword] = useState('')
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault()
+
+    const invalid = validateSignUp({
+      name,
+      email,
+      password,
+      repeatedPassword,
+      acceptedTerms,
+    })
+    if (invalid) {
+      setError(invalid)
+      return
+    }
+
+    setError(null)
+    setBusy(true)
+    try {
+      await signUp({ name: name.trim(), email: email.trim(), password })
+      onRegistered()
+    } catch (failure: unknown) {
+      setError(errorMessage(failure, 'sign-up'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="auth-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
+      <TextField
+        label="Ime i prezime"
+        value={name}
+        onChange={setName}
+        placeholder="Marko Petrović"
+        autoComplete="name"
+      />
+
+      <TextField
+        label="Email"
+        type="email"
+        value={email}
+        onChange={setEmail}
+        placeholder="ime@primer.com"
+        autoComplete="email"
+      />
+
+      <div className="field-group">
+        <PasswordField
+          label="Lozinka"
+          value={password}
+          onChange={setPassword}
+          placeholder="Najmanje 8 karaktera"
+          autoComplete="new-password"
+        />
+        <PasswordStrength password={password} />
+      </div>
+
+      <PasswordField
+        label="Ponovi lozinku"
+        value={repeatedPassword}
+        onChange={setRepeatedPassword}
+        autoComplete="new-password"
+      />
+
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={acceptedTerms}
+          onChange={(event) => setAcceptedTerms(event.target.checked)}
+        />
+        Prihvatam uslove korišćenja i politiku privatnosti
+      </label>
+
+      {error ? <AuthError>{error}</AuthError> : null}
+
+      <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
+        {busy ? <CircleNotch weight="regular" /> : <UserPlus weight="regular" />}
+        {busy ? 'Pravim nalog…' : 'Napravi nalog'}
+      </button>
+    </form>
+  )
+}

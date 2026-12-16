@@ -1,10 +1,10 @@
-import { Briefcase, CircleNotch, FileText, ListChecks, SignIn } from '@phosphor-icons/react'
-import { useId, useState, type FormEvent } from 'react'
+import { Briefcase, FileText, ListChecks } from '@phosphor-icons/react'
+import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
-import { AuthError, AuthNotice } from './AuthNotice'
-import { errorMessage, validateSignIn } from './messages'
-import { PasswordField } from './PasswordField'
+import { AuthNotice } from './AuthNotice'
+import { SignInForm } from './SignInForm'
+import { SignUpForm } from './SignUpForm'
 
 interface AuthLocationState {
   from?: { pathname: string }
@@ -12,42 +12,49 @@ interface AuthLocationState {
   notice?: string
 }
 
+const COPY = {
+  'sign-in': {
+    title: 'Dobro došao nazad',
+    subtitle: 'Prijavi se da nastaviš sa prijavama za posao.',
+    switchText: 'Nemaš nalog? ',
+    switchLink: 'Registruj se',
+    switchTo: '/register',
+  },
+  'sign-up': {
+    title: 'Napravi nalog',
+    subtitle: 'Besplatno je. Podatke za CV unosiš posle registracije.',
+    switchText: 'Već imaš nalog? ',
+    switchLink: 'Prijavi se',
+    switchTo: '/login',
+  },
+} as const
+
 export function AuthPage() {
-  const { signIn, status } = useAuth()
+  const { status } = useAuth()
+  // Which redirect to take once the session turns live: a visitor who was
+  // already signed in goes where they were headed, someone who just created an
+  // account goes to fill the profile in, as the design has it.
+  const [registered, setRegistered] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
   const state = location.state as AuthLocationState | null
+
+  const mode = location.pathname === '/register' ? 'sign-up' : 'sign-in'
+  const copy = COPY[mode]
   const from = state?.from?.pathname ?? '/prijave'
 
-  const emailId = useId()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-
   if (status === 'authenticated') {
-    return <Navigate to={from} replace />
-  }
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-
-    const invalid = validateSignIn(email, password)
-    if (invalid) {
-      setError(invalid)
-      return
-    }
-
-    setError(null)
-    setBusy(true)
-    try {
-      await signIn(email.trim(), password)
-      navigate(from, { replace: true })
-    } catch (failure: unknown) {
-      setError(errorMessage(failure, 'sign-in'))
-    } finally {
-      setBusy(false)
-    }
+    return registered ? (
+      <Navigate
+        to="/profil"
+        replace
+        state={{
+          notice: 'Nalog je napravljen. Popuni profil da bi generisao prvi CV.',
+        }}
+      />
+    ) : (
+      <Navigate to={from} replace />
+    )
   }
 
   return (
@@ -74,19 +81,22 @@ export function AuthPage() {
         </ul>
       </div>
 
-      {/* noValidate: the browser's own bubble would fire first and contradict the
-          wording the design asks for. type="email" stays for the keyboard. */}
-      <form className="card elev-lg auth-card" noValidate onSubmit={(e) => void handleSubmit(e)}>
+      <div className="card elev-lg auth-card">
         <div className="seg">
           <label className="seg-opt">
-            <input type="radio" name="authtab" checked readOnly />
+            <input
+              type="radio"
+              name="authtab"
+              checked={mode === 'sign-in'}
+              onChange={() => navigate('/login')}
+            />
             <span>Prijava</span>
           </label>
           <label className="seg-opt">
             <input
               type="radio"
               name="authtab"
-              checked={false}
+              checked={mode === 'sign-up'}
               onChange={() => navigate('/register')}
             />
             <span>Registracija</span>
@@ -94,47 +104,31 @@ export function AuthPage() {
         </div>
 
         <div>
-          <h2>Dobro došao nazad</h2>
-          <p className="text-muted">Prijavi se da nastaviš sa prijavama za posao.</p>
+          <h2>{copy.title}</h2>
+          <p className="text-muted">{copy.subtitle}</p>
         </div>
 
         {state?.notice ? <AuthNotice>{state.notice}</AuthNotice> : null}
 
-        <div className="field">
-          <label htmlFor={emailId}>Email</label>
-          <input
-            id={emailId}
-            className="input"
-            type="email"
-            value={email}
-            placeholder="ime@primer.com"
-            autoComplete="email"
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </div>
-
-        <PasswordField label="Lozinka" value={password} onChange={setPassword} />
-
-        {error ? <AuthError>{error}</AuthError> : null}
-
-        <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
-          {busy ? <CircleNotch weight="regular" /> : <SignIn weight="regular" />}
-          {busy ? 'Prijavljujem…' : 'Prijavi se'}
-        </button>
+        {mode === 'sign-in' ? (
+          <SignInForm />
+        ) : (
+          <SignUpForm onRegistered={() => setRegistered(true)} />
+        )}
 
         <p className="text-muted auth-switch">
-          Nemaš nalog?{' '}
+          {copy.switchText}
           <a
-            href="/register"
+            href={copy.switchTo}
             onClick={(event) => {
               event.preventDefault()
-              navigate('/register')
+              navigate(copy.switchTo)
             }}
           >
-            Registruj se
+            {copy.switchLink}
           </a>
         </p>
-      </form>
+      </div>
     </div>
   )
 }

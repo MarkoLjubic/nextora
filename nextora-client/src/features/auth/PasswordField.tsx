@@ -6,11 +6,20 @@ interface PasswordFieldProps {
   value: string
   onChange: (value: string) => void
   placeholder?: string
+  /** `new-password` on the sign-up form, so browsers offer to generate one. */
+  autoComplete?: string
   /** Rendered next to the label, for the design's "Zaboravljena lozinka?" link. */
   action?: React.ReactNode
 }
 
-export function PasswordField({ label, value, onChange, placeholder, action }: PasswordFieldProps) {
+export function PasswordField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  autoComplete = 'current-password',
+  action,
+}: PasswordFieldProps) {
   const id = useId()
   const [revealed, setRevealed] = useState(false)
 
@@ -27,7 +36,7 @@ export function PasswordField({ label, value, onChange, placeholder, action }: P
           type={revealed ? 'text' : 'password'}
           value={value}
           placeholder={placeholder}
-          autoComplete="current-password"
+          autoComplete={autoComplete}
           onChange={(event) => onChange(event.target.value)}
         />
         <button

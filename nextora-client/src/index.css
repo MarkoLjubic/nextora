@@ -161,3 +161,48 @@
 .auth-switch {
   text-align: center;
 }
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* A field and what explains it, spaced closer than the form spaces its fields. */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.password-strength {
+  display: flex;
+  gap: 4px;
+}
+
+.password-strength span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-neutral-800);
+}
+
+.password-strength span.met {
+  background: var(--color-accent-700);
+}
+
+.password-strength span.strong {
+  background: var(--color-accent);
+}
+
+.password-strength-label {
+  font-size: 12px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: 13px;
+  cursor: pointer;
+}
