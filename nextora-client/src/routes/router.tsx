@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { ProtectedRoute } from './ProtectedRoute'
 import { Layout } from '../components/Layout'
 import { AuthPage } from '../features/auth/AuthPage'
+import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { PrijavePage } from '../pages/PrijavePage'
 import { PrijavaDetailPage } from '../pages/PrijavaDetailPage'
 import { ProfilPage } from '../pages/ProfilPage'
@@ -13,6 +14,8 @@ export const router = createBrowserRouter([
   // so a deep link and the browser's back button both behave.
   { path: '/login', element: <AuthPage /> },
   { path: '/register', element: <AuthPage /> },
+  // Where the mailed link lands, with ?token= on it.
+  { path: '/reset-password', element: <ResetPasswordPage /> },
 
   // Protected routes – an unauthenticated visitor is sent to /login
   {
