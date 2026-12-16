@@ -1,7 +1,8 @@
 import { CircleNotch, SignIn } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../hooks/useAuth'
-import { AuthError } from './AuthNotice'
+import { requestPasswordReset } from '../../services/auth'
+import { AuthError, AuthNotice } from './AuthNotice'
 import { errorMessage, validateSignIn } from './messages'
 import { PasswordField } from './PasswordField'
 import { TextField } from './TextField'
@@ -12,6 +13,7 @@ export function SignInForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const handleSubmit = async (event: FormEvent) => {
@@ -24,6 +26,7 @@ export function SignInForm() {
     }
 
     setError(null)
+    setNotice(null)
     setBusy(true)
     try {
       await signIn(email.trim(), password)
@@ -32,6 +35,23 @@ export function SignInForm() {
     } finally {
       setBusy(false)
     }
+  }
+
+  /**
+   * The API answers 202 whether or not the address has an account, so the
+   * screen says the same either way: anything else would reveal who is
+   * registered. Nothing is awaited for the same reason.
+   */
+  const handleForgotten = () => {
+    setError(null)
+
+    if (!email.trim()) {
+      setNotice('Unesi email, pa ponovo klikni na „Zaboravljena lozinka?“')
+      return
+    }
+
+    void requestPasswordReset(email.trim()).catch(() => {})
+    setNotice(`Poslali smo link za novu lozinku na ${email.trim()}.`)
   }
 
   return (
@@ -47,7 +67,18 @@ export function SignInForm() {
         autoComplete="email"
       />
 
-      <PasswordField label="Lozinka" value={password} onChange={setPassword} />
+      <PasswordField
+        label="Lozinka"
+        value={password}
+        onChange={setPassword}
+        action={
+          <button type="button" className="link-button" onClick={handleForgotten}>
+            Zaboravljena lozinka?
+          </button>
+        }
+      />
+
+      {notice ? <AuthNotice>{notice}</AuthNotice> : null}
 
       {error ? <AuthError>{error}</AuthError> : null}
 

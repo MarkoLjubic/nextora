@@ -185,4 +185,33 @@ describe('AuthPage', () => {
 
     expect(await screen.findByText('Odlična lozinka')).toBeInTheDocument()
   })
+  it('asks for the address before it can send a reset link', async () => {
+    const fetchMock = noSessionThen()
+    renderPage()
+    await screen.findByRole('heading', { name: 'Dobro došao nazad' })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Zaboravljena lozinka?' }))
+
+    expect(
+      await screen.findByText('Unesi email, pa ponovo klikni na „Zaboravljena lozinka?“'),
+    ).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('says where the reset link went', async () => {
+    const fetchMock = noSessionThen(new Response(null, { status: 202 }))
+    renderPage()
+    await screen.findByRole('heading', { name: 'Dobro došao nazad' })
+    await userEvent.type(screen.getByLabelText('Email'), MARKO.email)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Zaboravljena lozinka?' }))
+
+    expect(
+      await screen.findByText(`Poslali smo link za novu lozinku na ${MARKO.email}.`),
+    ).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      'http://localhost:3000/api/auth/password/forgot',
+      expect.objectContaining({ method: 'POST' }),
+    )
+  })
 })
