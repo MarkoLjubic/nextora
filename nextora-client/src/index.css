@@ -1,37 +1,229 @@
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-}
+/* What this application needs on top of the design system. Colors, type and
+ * component classes come from styles/nocturne.css. */
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 24px;
-  border-bottom: 1px solid #ddd;
+  padding: var(--space-4) var(--space-8);
+  border-bottom: 1px solid var(--color-divider);
 }
 
 .header nav {
   display: flex;
-  gap: 16px;
+  gap: var(--space-6);
 }
 
 .main {
-  padding: 24px;
+  padding: var(--space-8);
 }
 
 .auth-page {
   max-width: 360px;
   margin: 80px auto;
-  padding: 0 16px;
+  padding: 0 var(--space-6);
 }
 
 .auth-page form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-4);
+}
+
+/* The auth screen: the design's two columns, stacked once there is no room. */
+
+.auth-screen {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: center;
+  justify-items: center;
+  min-height: 100vh;
+  padding: var(--space-8);
+}
+
+@media (min-width: 900px) {
+  .auth-screen {
+    /* Both columns are sized to their content and the pair is centred, so the
+       distance between the text and the card stays 64px however wide the
+       screen gets. A 1fr left column pushed the card to the far edge. */
+    grid-template-columns: minmax(0, 48ch) minmax(0, 420px);
+    justify-content: center;
+    gap: 64px;
+    justify-items: stretch;
+  }
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 48ch;
+}
+
+.auth-brand h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.auth-brand p {
+  margin: 0;
+}
+
+.auth-brand-mark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 500;
+}
+
+.auth-points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--color-neutral-400);
+}
+
+.auth-points li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+}
+
+.auth-card h2 {
+  margin: 0 0 var(--space-1);
+  font-size: 24px;
+}
+
+.auth-card p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.field-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.field-row label {
+  margin-right: auto;
+}
+
+.password-input {
+  position: relative;
+}
+
+.password-input button {
+  all: unset;
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--color-neutral-400);
+}
+
+.password-input button:hover {
+  color: var(--color-text);
+}
+
+.auth-notice,
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 13px;
+}
+
+.auth-notice {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-900);
+  color: var(--color-accent-200);
+}
+
+.auth-error {
+  color: var(--color-accent-200);
+}
+
+.auth-switch {
+  text-align: center;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* A field and what explains it, spaced closer than the form spaces its fields. */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.password-strength {
+  display: flex;
+  gap: 4px;
+}
+
+.password-strength span {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-neutral-800);
+}
+
+.password-strength span.met {
+  background: var(--color-accent-700);
+}
+
+.password-strength span.strong {
+  background: var(--color-accent);
+}
+
+.password-strength-label {
+  font-size: 12px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* A link that acts on the page rather than going anywhere. */
+.link-button {
+  all: unset;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--color-accent-300);
+}
+
+.link-button:hover {
+  color: var(--color-accent-200);
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }

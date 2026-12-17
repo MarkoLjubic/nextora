@@ -23,7 +23,7 @@ export const envSchema = z.object({
     })
     .default('http://localhost:5173'),
 
-  MAIL_FROM: z.string().min(1).default('Nextora <nalog@nextora.local>'),
+  MAIL_FROM: z.string().min(1).default('Nextora <accounts@nextora.local>'),
   /** Unset in development: mail then goes to the application log instead. */
   SMTP_URL: z.string().min(1).optional(),
 

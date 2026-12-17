@@ -1,3 +1,6 @@
 dist
 node_modules
 package-lock.json
+
+# Vendored from the design export; kept byte-identical so a re-copy is a clean diff
+src/styles/nocturne.css
