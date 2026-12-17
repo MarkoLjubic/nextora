@@ -44,7 +44,11 @@
 
 @media (min-width: 900px) {
   .auth-screen {
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* Both columns are sized to their content and the pair is centred, so the
+       distance between the text and the card stays 64px however wide the
+       screen gets. A 1fr left column pushed the card to the far edge. */
+    grid-template-columns: minmax(0, 48ch) minmax(0, 420px);
+    justify-content: center;
     gap: 64px;
     justify-items: stretch;
   }
