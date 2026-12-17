@@ -50,7 +50,7 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
         label="Full name"
         value={name}
         onChange={setName}
-        placeholder="Marko Petrović"
+        placeholder="Jon Doe"
         autoComplete="name"
       />
 
