@@ -1,6 +1,6 @@
 import { useAuth } from '../hooks/useAuth'
 
-export function ProfilPage() {
+export function ProfilePage() {
   const { user } = useAuth()
 
   return (

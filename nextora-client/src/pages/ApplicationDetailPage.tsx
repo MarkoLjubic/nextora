@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 
-export function PrijavaDetailPage() {
+export function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>()
 
   return (

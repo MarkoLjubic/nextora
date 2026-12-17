@@ -3,9 +3,9 @@ import { ProtectedRoute } from './ProtectedRoute'
 import { Layout } from '../components/Layout'
 import { AuthPage } from '../features/auth/AuthPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
-import { PrijavePage } from '../pages/PrijavePage'
-import { PrijavaDetailPage } from '../pages/PrijavaDetailPage'
-import { ProfilPage } from '../pages/ProfilPage'
+import { ApplicationsPage } from '../pages/ApplicationsPage'
+import { ApplicationDetailPage } from '../pages/ApplicationDetailPage'
+import { ProfilePage } from '../pages/ProfilePage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -25,9 +25,9 @@ export const router = createBrowserRouter([
         element: <Layout />,
         children: [
           { path: '/', element: <Navigate to="/prijave" replace /> },
-          { path: '/prijave', element: <PrijavePage /> },
-          { path: '/prijave/:id', element: <PrijavaDetailPage /> },
-          { path: '/profil', element: <ProfilPage /> },
+          { path: '/prijave', element: <ApplicationsPage /> },
+          { path: '/prijave/:id', element: <ApplicationDetailPage /> },
+          { path: '/profil', element: <ProfilePage /> },
         ],
       },
     ],

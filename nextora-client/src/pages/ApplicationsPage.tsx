@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-export function PrijavePage() {
+export function ApplicationsPage() {
   return (
     <section>
       <h1>Prijave</h1>
