@@ -5,8 +5,8 @@ export function ApplicationDetailPage() {
 
   return (
     <section>
-      <h1>Prijava #{id}</h1>
-      <Link to="/prijave">← Nazad na prijave</Link>
+      <h1>Application #{id}</h1>
+      <Link to="/applications">← Back to applications</Link>
     </section>
   )
 }

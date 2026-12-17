@@ -14,17 +14,17 @@ interface AuthLocationState {
 
 const COPY = {
   'sign-in': {
-    title: 'Dobro došao nazad',
-    subtitle: 'Prijavi se da nastaviš sa prijavama za posao.',
-    switchText: 'Nemaš nalog? ',
-    switchLink: 'Registruj se',
+    title: 'Welcome back',
+    subtitle: 'Sign in to carry on with your job applications.',
+    switchText: 'No account yet? ',
+    switchLink: 'Sign up',
     switchTo: '/register',
   },
   'sign-up': {
-    title: 'Napravi nalog',
-    subtitle: 'Besplatno je. Podatke za CV unosiš posle registracije.',
-    switchText: 'Već imaš nalog? ',
-    switchLink: 'Prijavi se',
+    title: 'Create an account',
+    subtitle: 'It is free. You fill in your CV details after signing up.',
+    switchText: 'Already have an account? ',
+    switchLink: 'Sign in',
     switchTo: '/login',
   },
 } as const
@@ -41,15 +41,15 @@ export function AuthPage() {
 
   const mode = location.pathname === '/register' ? 'sign-up' : 'sign-in'
   const copy = COPY[mode]
-  const from = state?.from?.pathname ?? '/prijave'
+  const from = state?.from?.pathname ?? '/applications'
 
   if (status === 'authenticated') {
     return registered ? (
       <Navigate
-        to="/profil"
+        to="/profile"
         replace
         state={{
-          notice: 'Nalog je napravljen. Popuni profil da bi generisao prvi CV.',
+          notice: 'Your account is ready. Fill in your profile to generate your first CV.',
         }}
       />
     ) : (
@@ -67,7 +67,7 @@ export function AuthPage() {
             checked={mode === 'sign-in'}
             onChange={() => navigate('/login')}
           />
-          <span>Prijava</span>
+          <span>Sign in</span>
         </label>
         <label className="seg-opt">
           <input
@@ -76,7 +76,7 @@ export function AuthPage() {
             checked={mode === 'sign-up'}
             onChange={() => navigate('/register')}
           />
-          <span>Registracija</span>
+          <span>Sign up</span>
         </label>
       </div>
 

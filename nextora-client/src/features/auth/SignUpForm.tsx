@@ -47,7 +47,7 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
   return (
     <form className="auth-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
       <TextField
-        label="Ime i prezime"
+        label="Full name"
         value={name}
         onChange={setName}
         placeholder="Marko Petrović"
@@ -59,23 +59,23 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
         type="email"
         value={email}
         onChange={setEmail}
-        placeholder="ime@primer.com"
+        placeholder="you@example.com"
         autoComplete="email"
       />
 
       <div className="field-group">
         <PasswordField
-          label="Lozinka"
+          label="Password"
           value={password}
           onChange={setPassword}
-          placeholder="Najmanje 8 karaktera"
+          placeholder="At least 8 characters"
           autoComplete="new-password"
         />
         <PasswordStrength password={password} />
       </div>
 
       <PasswordField
-        label="Ponovi lozinku"
+        label="Repeat password"
         value={repeatedPassword}
         onChange={setRepeatedPassword}
         autoComplete="new-password"
@@ -87,14 +87,14 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
           checked={acceptedTerms}
           onChange={(event) => setAcceptedTerms(event.target.checked)}
         />
-        Prihvatam uslove korišćenja i politiku privatnosti
+        I accept the terms of use and the privacy policy
       </label>
 
       {error ? <AuthError>{error}</AuthError> : null}
 
       <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
         {busy ? <CircleNotch weight="regular" /> : <UserPlus weight="regular" />}
-        {busy ? 'Pravim nalog…' : 'Napravi nalog'}
+        {busy ? 'Creating account…' : 'Create account'}
       </button>
     </form>
   )

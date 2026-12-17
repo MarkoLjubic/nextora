@@ -17,7 +17,7 @@ const renderAt = (path: string) =>
       <AuthProvider>
         <Routes>
           <Route element={<ProtectedRoute />}>
-            <Route path="/prijave" element={<p>prijave</p>} />
+            <Route path="/applications" element={<p>applications</p>} />
           </Route>
           <Route path="/login" element={<p>sign in</p>} />
         </Routes>
@@ -35,9 +35,9 @@ describe('ProtectedRoute', () => {
   it('shows neither the page nor the sign-in screen while the session is being checked', () => {
     vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}))
 
-    renderAt('/prijave')
+    renderAt('/applications')
 
-    expect(screen.queryByText('prijave')).not.toBeInTheDocument()
+    expect(screen.queryByText('applications')).not.toBeInTheDocument()
     expect(screen.queryByText('sign in')).not.toBeInTheDocument()
   })
 
@@ -46,9 +46,9 @@ describe('ProtectedRoute', () => {
       new Response(JSON.stringify(MARKO), { status: 200 }),
     )
 
-    renderAt('/prijave')
+    renderAt('/applications')
 
-    expect(await screen.findByText('prijave')).toBeInTheDocument()
+    expect(await screen.findByText('applications')).toBeInTheDocument()
   })
 
   it('sends a visitor with no session to the sign-in screen', async () => {
@@ -56,7 +56,7 @@ describe('ProtectedRoute', () => {
       new Response(JSON.stringify({ message: 'Unauthorized' }), { status: 401 }),
     )
 
-    renderAt('/prijave')
+    renderAt('/applications')
 
     expect(await screen.findByText('sign in')).toBeInTheDocument()
   })

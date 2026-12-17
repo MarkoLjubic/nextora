@@ -9,7 +9,7 @@ import { errorMessage, validateNewPassword } from './messages'
 import { PasswordField } from './PasswordField'
 import { PasswordStrength } from './PasswordStrength'
 
-const DEAD_LINK = 'Link je nevažeći ili je istekao. Zatraži novi.'
+const DEAD_LINK = 'This link is invalid or has expired. Ask for a new one.'
 
 export function ResetPasswordPage() {
   const { refresh, status } = useAuth()
@@ -25,16 +25,16 @@ export function ResetPasswordPage() {
   // The reset signs the browser in, so once the provider has picked that up
   // there is nothing left to do here.
   if (done && status === 'authenticated') {
-    return <Navigate to="/prijave" replace />
+    return <Navigate to="/applications" replace />
   }
 
   if (!token) {
     return (
       <AuthLayout>
-        <h2>Nova lozinka</h2>
+        <h2>New password</h2>
         <AuthError>{DEAD_LINK}</AuthError>
         <Link className="btn btn-secondary btn-block" to="/login">
-          Nazad na prijavu
+          Back to sign in
         </Link>
       </AuthLayout>
     )
@@ -68,24 +68,24 @@ export function ResetPasswordPage() {
   return (
     <AuthLayout>
       <div>
-        <h2>Nova lozinka</h2>
-        <p className="text-muted">Izaberi lozinku kojom ćeš se ubuduće prijavljivati.</p>
+        <h2>New password</h2>
+        <p className="text-muted">Choose the password you will sign in with from now on.</p>
       </div>
 
       <form className="auth-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
         <div className="field-group">
           <PasswordField
-            label="Nova lozinka"
+            label="New password"
             value={password}
             onChange={setPassword}
-            placeholder="Najmanje 8 karaktera"
+            placeholder="At least 8 characters"
             autoComplete="new-password"
           />
           <PasswordStrength password={password} />
         </div>
 
         <PasswordField
-          label="Ponovi lozinku"
+          label="Repeat password"
           value={repeatedPassword}
           onChange={setRepeatedPassword}
           autoComplete="new-password"
@@ -95,7 +95,7 @@ export function ResetPasswordPage() {
 
         <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
           {busy ? <CircleNotch weight="regular" /> : <Key weight="regular" />}
-          {busy ? 'Čuvam…' : 'Sačuvaj novu lozinku'}
+          {busy ? 'Saving…' : 'Save new password'}
         </button>
       </form>
     </AuthLayout>

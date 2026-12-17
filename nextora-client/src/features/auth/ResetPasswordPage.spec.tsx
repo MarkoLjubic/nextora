@@ -31,17 +31,17 @@ const renderAt = (search: string) =>
       <AuthProvider>
         <Routes>
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/prijave" element={<p>prijave</p>} />
-          <Route path="/login" element={<p>prijava</p>} />
+          <Route path="/applications" element={<p>applications</p>} />
+          <Route path="/login" element={<p>sign in</p>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
   )
 
 const fillIn = async (repeated = NEW_PASSWORD) => {
-  await userEvent.type(screen.getByLabelText('Nova lozinka'), NEW_PASSWORD)
-  await userEvent.type(screen.getByLabelText('Ponovi lozinku'), repeated)
-  await userEvent.click(screen.getByRole('button', { name: /Sačuvaj/ }))
+  await userEvent.type(screen.getByLabelText('New password'), NEW_PASSWORD)
+  await userEvent.type(screen.getByLabelText('Repeat password'), repeated)
+  await userEvent.click(screen.getByRole('button', { name: /Save new password/ }))
 }
 
 describe('ResetPasswordPage', () => {
@@ -55,7 +55,7 @@ describe('ResetPasswordPage', () => {
     renderAt('')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Link je nevažeći ili je istekao. Zatraži novi.',
+      'This link is invalid or has expired. Ask for a new one.',
     )
     expect(screen.queryByLabelText('Nova lozinka')).not.toBeInTheDocument()
   })
@@ -64,11 +64,11 @@ describe('ResetPasswordPage', () => {
     // The reset answers with a session cookie, then the provider reads it.
     const fetchMock = noSessionThen(new Response(null, { status: 200 }), json(MARKO, 200))
     renderAt('?token=a-live-token')
-    await screen.findByRole('heading', { name: 'Nova lozinka' })
+    await screen.findByRole('heading', { name: 'New password' })
 
     await fillIn()
 
-    expect(await screen.findByText('prijave')).toBeInTheDocument()
+    expect(await screen.findByText('applications')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith(
       'http://localhost:3000/api/auth/password/reset',
       expect.objectContaining({
@@ -80,23 +80,23 @@ describe('ResetPasswordPage', () => {
   it('says a spent link is spent', async () => {
     noSessionThen(json({ message: 'This link is invalid or has expired' }, 400))
     renderAt('?token=a-spent-token')
-    await screen.findByRole('heading', { name: 'Nova lozinka' })
+    await screen.findByRole('heading', { name: 'New password' })
 
     await fillIn()
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Link je nevažeći ili je istekao. Zatraži novi.',
+      'This link is invalid or has expired. Ask for a new one.',
     )
   })
 
   it('checks the two passwords match before asking the API', async () => {
     const fetchMock = noSessionThen()
     renderAt('?token=a-live-token')
-    await screen.findByRole('heading', { name: 'Nova lozinka' })
+    await screen.findByRole('heading', { name: 'New password' })
 
     await fillIn('copper-kettle-8')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Lozinke se ne poklapaju.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('The passwords do not match.')
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

@@ -15,7 +15,7 @@ export function Layout() {
       await signOut()
       navigate('/login', {
         replace: true,
-        state: { notice: 'Odjavljen si. Vidimo se uskoro.' },
+        state: { notice: 'You are signed out. See you soon.' },
       })
     } finally {
       setBusy(false)
@@ -26,13 +26,13 @@ export function Layout() {
     <>
       <header className="header">
         <nav>
-          <Link to="/prijave">Prijave</Link>
-          <Link to="/profil">Profil</Link>
+          <Link to="/applications">Applications</Link>
+          <Link to="/profile">Profile</Link>
         </nav>
         <div>
           <span>{user?.email}</span>{' '}
           <button className="btn btn-ghost" onClick={() => setAsking(true)}>
-            Odjava
+            Sign out
           </button>
         </div>
       </header>

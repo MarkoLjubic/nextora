@@ -10,19 +10,18 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <Briefcase weight="regular" />
           Nextora
         </p>
-        <h1>Svaka prijava sa CV-jem pisanim baš za taj oglas.</h1>
+        <h1>Every application with a CV written for that posting.</h1>
         <p className="text-muted">
-          Jednom uneseš podatke o sebi. Za svaki oglas dobijaš sažetak posla, podatke o firmi,
-          prilagođen CV i motivaciono pismo.
+          Fill in your details once. For every posting you get a summary of the job, the company
+          behind it, a tailored CV and a cover letter.
         </p>
         <ul className="auth-points">
           <li>
             <ListChecks weight="regular" />
-            Sve prijave i njihov status na jednom mestu
+            Every application and where it stands, in one place
           </li>
           <li>
-            <FileText weight="regular" />
-            CV na srpskom ili engleskom, spreman za PDF
+            <FileText weight="regular" />A CV in Serbian or English, ready for PDF
           </li>
         </ul>
       </div>

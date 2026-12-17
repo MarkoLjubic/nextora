@@ -24,10 +24,10 @@ export const router = createBrowserRouter([
       {
         element: <Layout />,
         children: [
-          { path: '/', element: <Navigate to="/prijave" replace /> },
-          { path: '/prijave', element: <ApplicationsPage /> },
-          { path: '/prijave/:id', element: <ApplicationDetailPage /> },
-          { path: '/profil', element: <ProfilePage /> },
+          { path: '/', element: <Navigate to="/applications" replace /> },
+          { path: '/applications', element: <ApplicationsPage /> },
+          { path: '/applications/:id', element: <ApplicationDetailPage /> },
+          { path: '/profile', element: <ProfilePage /> },
         ],
       },
     ],

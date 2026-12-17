@@ -46,12 +46,12 @@ export function SignInForm() {
     setError(null)
 
     if (!email.trim()) {
-      setNotice('Unesi email, pa ponovo klikni na „Zaboravljena lozinka?“')
+      setNotice('Enter your email, then click “Forgotten password?” again.')
       return
     }
 
     void requestPasswordReset(email.trim()).catch(() => {})
-    setNotice(`Poslali smo link za novu lozinku na ${email.trim()}.`)
+    setNotice(`We have sent a link for a new password to ${email.trim()}.`)
   }
 
   return (
@@ -63,17 +63,17 @@ export function SignInForm() {
         type="email"
         value={email}
         onChange={setEmail}
-        placeholder="ime@primer.com"
+        placeholder="you@example.com"
         autoComplete="email"
       />
 
       <PasswordField
-        label="Lozinka"
+        label="Password"
         value={password}
         onChange={setPassword}
         action={
           <button type="button" className="link-button" onClick={handleForgotten}>
-            Zaboravljena lozinka?
+            Forgotten password?
           </button>
         }
       />
@@ -84,7 +84,7 @@ export function SignInForm() {
 
       <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
         {busy ? <CircleNotch weight="regular" /> : <SignIn weight="regular" />}
-        {busy ? 'Prijavljujem…' : 'Prijavi se'}
+        {busy ? 'Signing in…' : 'Sign in'}
       </button>
     </form>
   )

@@ -8,7 +8,7 @@ interface PasswordFieldProps {
   placeholder?: string
   /** `new-password` on the sign-up form, so browsers offer to generate one. */
   autoComplete?: string
-  /** Rendered next to the label, for the design's "Zaboravljena lozinka?" link. */
+  /** Rendered next to the label, for the sign-in form's forgotten-password link. */
   action?: React.ReactNode
 }
 
@@ -41,7 +41,7 @@ export function PasswordField({
         />
         <button
           type="button"
-          aria-label={revealed ? 'Sakrij lozinku' : 'Prikaži lozinku'}
+          aria-label={revealed ? 'Hide password' : 'Show password'}
           onClick={() => setRevealed(!revealed)}
         >
           {revealed ? <EyeSlash /> : <Eye />}

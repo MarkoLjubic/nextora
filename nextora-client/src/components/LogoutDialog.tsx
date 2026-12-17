@@ -34,18 +34,18 @@ export function LogoutDialog({ onCancel, onConfirm, busy }: LogoutDialogProps) {
         onClick={(event) => event.stopPropagation()}
       >
         <h2 className="dialog-title" id="logout-dialog-title">
-          Odjaviti se?
+          Sign out?
         </h2>
         <p className="dialog-body">
-          Prijave, CV-jevi i profil ostaju sačuvani. Ponovo ih vidiš kada se prijaviš.
+          Your applications, CVs and profile stay saved. You will see them again when you sign in.
         </p>
         <div className="dialog-actions">
           <button className="btn btn-secondary" ref={cancelRef} onClick={onCancel}>
-            Otkaži
+            Cancel
           </button>
           <button className="btn btn-primary" onClick={onConfirm} disabled={busy}>
             <SignOut weight="regular" />
-            Odjavi se
+            Sign out
           </button>
         </div>
       </div>

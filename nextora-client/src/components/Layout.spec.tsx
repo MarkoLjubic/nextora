@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../context/AuthProvider'
@@ -24,11 +24,11 @@ const signedInThen = (...responses: Response[]) => {
 
 const renderLayout = () =>
   render(
-    <MemoryRouter initialEntries={['/prijave']}>
+    <MemoryRouter initialEntries={['/applications']}>
       <AuthProvider>
         <Routes>
           <Route element={<Layout />}>
-            <Route path="/prijave" element={<p>prijave</p>} />
+            <Route path="/applications" element={<p>applications</p>} />
           </Route>
           <Route path="/login" element={<AuthPage />} />
         </Routes>
@@ -36,12 +36,16 @@ const renderLayout = () =>
     </MemoryRouter>,
   )
 
+// The header button and the dialog's confirm both read "Sign out", which is
+// fine on screen and ambiguous in a query, so the dialog's own is scoped.
 const openDialog = async () => {
   renderLayout()
-  await screen.findByText('prijave')
-  await userEvent.click(screen.getByRole('button', { name: 'Odjava' }))
+  await screen.findByText('applications')
+  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
   return screen.findByRole('dialog')
 }
+
+const confirm = (dialog: HTMLElement) => within(dialog).getByRole('button', { name: 'Sign out' })
 
 describe('Layout', () => {
   afterEach(() => {
@@ -53,28 +57,28 @@ describe('Layout', () => {
 
     await openDialog()
 
-    expect(screen.getByRole('heading', { name: 'Odjaviti se?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Sign out?' })).toBeInTheDocument()
     // Only the session check so far: asking is not signing out.
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('signs out and says so on the sign-in card', async () => {
     signedInThen(new Response(null, { status: 204 }))
-    await openDialog()
+    const dialog = await openDialog()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Odjavi se' }))
+    await userEvent.click(confirm(dialog))
 
-    expect(await screen.findByText('Odjavljen si. Vidimo se uskoro.')).toBeInTheDocument()
+    expect(await screen.findByText('You are signed out. See you soon.')).toBeInTheDocument()
   })
 
   it('keeps the session when the visitor cancels', async () => {
     const fetchMock = signedInThen()
     await openDialog()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Otkaži' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByText('prijave')).toBeInTheDocument()
+    expect(screen.getByText('applications')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
@@ -91,6 +95,6 @@ describe('Layout', () => {
     signedInThen()
     await openDialog()
 
-    expect(screen.getByRole('button', { name: 'Otkaži' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
   })
 })

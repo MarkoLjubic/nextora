@@ -6,20 +6,20 @@ export type ErrorContext = 'sign-in' | 'sign-up' | 'reset'
 
 const BY_STATUS: Record<ErrorContext, Partial<Record<number, string>>> = {
   'sign-in': {
-    400: 'Proveri unete podatke.',
-    401: 'Pogrešan email ili lozinka.',
+    400: 'Check what you have entered.',
+    401: 'Wrong email or password.',
   },
   'sign-up': {
-    400: 'Proveri unete podatke.',
-    409: 'Nalog sa ovim email-om već postoji.',
+    400: 'Check what you have entered.',
+    409: 'An account with this email already exists.',
   },
   reset: {
-    400: 'Link je nevažeći ili je istekao. Zatraži novi.',
+    400: 'This link is invalid or has expired. Ask for a new one.',
   },
 }
 
-const TOO_MANY = 'Previše pokušaja. Sačekaj nekoliko minuta pa probaj ponovo.'
-const UNREACHABLE = 'Server ne odgovara. Pokušaj ponovo.'
+const TOO_MANY = 'Too many attempts. Wait a few minutes and try again.'
+const UNREACHABLE = 'The server is not responding. Try again.'
 
 /**
  * The same status does not mean the same thing everywhere: a 400 on sign-in is
@@ -51,10 +51,10 @@ export interface SignUpFields {
 
 export function validateSignIn(email: string, password: string): string | null {
   if (!EMAIL_PATTERN.test(email.trim())) {
-    return 'Email adresa nije ispravna.'
+    return 'That email address is not valid.'
   }
   if (!password) {
-    return 'Unesi lozinku.'
+    return 'Enter your password.'
   }
   return null
 }
@@ -67,27 +67,27 @@ export function validateSignUp({
   acceptedTerms,
 }: SignUpFields): string | null {
   if (!name.trim()) {
-    return 'Unesi ime i prezime.'
+    return 'Enter your full name.'
   }
   if (!EMAIL_PATTERN.test(email.trim())) {
-    return 'Email adresa nije ispravna.'
+    return 'That email address is not valid.'
   }
   const weak = validateNewPassword(password, repeatedPassword)
   if (weak) {
     return weak
   }
   if (!acceptedTerms) {
-    return 'Potrebno je da prihvatiš uslove korišćenja.'
+    return 'You need to accept the terms of use.'
   }
   return null
 }
 
 export function validateNewPassword(password: string, repeatedPassword: string): string | null {
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return `Lozinka mora imati bar ${MIN_PASSWORD_LENGTH} karaktera.`
+    return `The password must be at least ${MIN_PASSWORD_LENGTH} characters.`
   }
   if (password !== repeatedPassword) {
-    return 'Lozinke se ne poklapaju.'
+    return 'The passwords do not match.'
   }
   return null
 }
@@ -111,16 +111,16 @@ export function passwordScore(password: string): PasswordScore {
 }
 
 const LABELS = [
-  'Slaba lozinka',
-  'Slaba lozinka',
-  'Srednja lozinka',
-  'Jaka lozinka',
-  'Odlična lozinka',
+  'Weak password',
+  'Weak password',
+  'Medium password',
+  'Strong password',
+  'Excellent password',
 ]
 
 export function passwordLabel(password: string): string {
   if (!password) {
-    return 'Koristi bar 8 karaktera, velika i mala slova i broj.'
+    return 'Use at least 8 characters, upper and lower case, and a number.'
   }
 
   return LABELS[passwordScore(password)]
