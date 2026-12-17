@@ -7,18 +7,17 @@ import { Injectable } from '@nestjs/common';
 import { html, Mailer, type Mailable } from '@nestjs/mail';
 import { UsersRepository } from '../users/users.repository.js';
 
-/** Copy the recipient reads, so Serbian, like the rest of the product's UI. */
 @Injectable()
 export class PasswordResetMail implements Mailable<PasswordResetLink> {
   render({ url }: PasswordResetLink) {
     return {
-      subject: 'Nova lozinka za Nextora nalog',
+      subject: 'New password for your Nextora account',
       html: html`
-        <p>Zatražena je nova lozinka za tvoj Nextora nalog.</p>
-        <p><a href="${url}">Postavi novu lozinku</a></p>
+        <p>Someone asked for a new password for your Nextora account.</p>
+        <p><a href="${url}">Set a new password</a></p>
         <p>
-          Link radi jednom i važi sat vremena. Ako to nisi bio ti, slobodno
-          ignoriši ovaj email — lozinka ostaje nepromenjena.
+          The link works once and lasts an hour. If this was not you, ignore
+          this email — your password stays as it is.
         </p>
       `,
     };
