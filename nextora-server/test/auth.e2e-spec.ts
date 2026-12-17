@@ -61,7 +61,9 @@ describe('Auth (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await dataSource.query('TRUNCATE users, sessions, email_tokens');
+    // CASCADE because the profile tables reference users: naming them here
+    // instead would make this spec grow a line per table added elsewhere.
+    await dataSource.query('TRUNCATE users, sessions, email_tokens CASCADE');
     mailbox.clear();
     // The rate limits are counted for the lifetime of the app, which outlives
     // every spec here, so sign-up's ten per hour would run out as specs were
@@ -100,7 +102,7 @@ describe('Auth (e2e)', () => {
       .map((entity) => entity.tableName)
       .sort();
 
-    expect(tables).toEqual(['email_tokens', 'sessions', 'users']);
+    expect(tables).toEqual(['email_tokens', 'profiles', 'sessions', 'users']);
   });
 
   // Deliberately not sign-up or sign-in: SignInService refuses a cross-origin

@@ -15,6 +15,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { envSchema, type Env } from './config/env.js';
 import { buildDataSourceOptions } from './database/data-source-options.js';
 import { HealthModule } from './health/health.module.js';
+import { ProfileModule } from './profile/profile.module.js';
 
 @Module({
   imports: [
@@ -85,6 +86,7 @@ import { HealthModule } from './health/health.module.js';
       },
     }),
     AuthModule,
+    ProfileModule,
     HealthModule,
   ],
   providers: [
