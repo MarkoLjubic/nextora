@@ -5,16 +5,16 @@ See `README.md` for how to run things locally.
 
 ## Language
 
-**Everything in the codebase is written in English.** Code identifiers, comments, doc comments,
-test names and test data, commit messages, API error messages, and migration names.
+**Everything is written in English** — the codebase and the product alike. Code identifiers,
+comments, doc comments, test names and test data, commit messages, migration names, API error
+messages, and every word the end user reads: labels, buttons, validation messages, email bodies.
 
-Two things stay Serbian:
+The design export is in Serbian because it predates this decision. Take its layout, its components
+and its intent; write the words in English.
 
-- **Copy the end user reads in the client UI** — labels, buttons, validation messages, email
-  templates — because the product's design is in Serbian. An API error message is not UI copy: the
-  server answers in English and the client renders its own Serbian text for that case.
-- **Prose the owner reads**: the `README.md` files, and the comments in `docker-compose.yml` and
-  `.env.example`. Keep a file in the language it is already in rather than mixing the two.
+The one exception is **prose the owner reads**: the `README.md` files, and the comments in
+`docker-compose.yml` and `.env.example`. Keep a file in the language it is already in rather than
+mixing the two.
 
 Conversations with the user happen in Serbian; that never changes what goes into a file.
 
