@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { UsersRepository } from '../users/users.repository.js';
-import { ProfileEntity, WorkExperienceEntity } from './profile.entity.js';
+import { ProfileEntity } from './profile.entity.js';
 import type { Profile, WorkExperience } from './profile.js';
 import type { ProfileDto } from './profile.schemas.js';
+import { WorkExperienceEntity } from './work-experience.entity.js';
 
 /** What these tables hold: the document minus the fields that live on the user. */
 export type StoredProfile = Omit<Profile, 'name' | 'email'>;
