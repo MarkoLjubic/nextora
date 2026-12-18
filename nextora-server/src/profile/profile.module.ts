@@ -1,12 +1,16 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { UsersModule } from '../users/users.module.js';
 import { ProfileController } from './profile.controller.js';
 import { ProfileEntity, WorkExperienceEntity } from './profile.entity.js';
 import { ProfileRepository } from './profile.repository.js';
 import { ProfileService } from './profile.service.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ProfileEntity, WorkExperienceEntity])],
+  imports: [
+    TypeOrmModule.forFeature([ProfileEntity, WorkExperienceEntity]),
+    UsersModule,
+  ],
   controllers: [ProfileController],
   providers: [ProfileRepository, ProfileService],
 })

@@ -4,8 +4,12 @@ import type { Profile } from './profile.js';
 import type { ProfileDto } from './profile.schemas.js';
 import { ProfileRepository, type StoredProfile } from './profile.repository.js';
 
-/** An account that has never saved: a form to fill in, not an error. */
-const EMPTY: StoredProfile = {
+/**
+ * An account that has never saved: a form to fill in, not an error. Built per
+ * call rather than shared, so nothing that edits a response can reach back into
+ * what the next request reads.
+ */
+const emptyProfile = (): StoredProfile => ({
   title: '',
   phone: '',
   city: '',
@@ -16,7 +20,7 @@ const EMPTY: StoredProfile = {
   degree: '',
   skills: [],
   experience: [],
-};
+});
 
 @Injectable()
 export class ProfileService {
@@ -27,15 +31,28 @@ export class ProfileService {
    * request, not from a second query: SessionAuth.validate() reads the user on
    * every authenticated request anyway.
    */
-  async get(user: User): Promise<Profile> {
-    const stored = (await this.profiles.find(user.id)) ?? EMPTY;
-
-    return { name: user.name, email: user.email, ...stored };
+  get(user: User): Promise<Profile> {
+    return this.read(user.id, user.name, user.email);
   }
 
+  /**
+   * Answers with what the tables now hold rather than with the parsed input, so
+   * the client sees the document as the next GET will read it. The name is the
+   * one just written, which the request's user predates.
+   */
   async save(user: User, input: ProfileDto): Promise<Profile> {
     await this.profiles.save(user.id, input);
 
-    return this.get({ ...user, name: input.name });
+    return this.read(user.id, input.name, user.email);
+  }
+
+  private async read(
+    userId: string,
+    name: string,
+    email: string,
+  ): Promise<Profile> {
+    const stored = (await this.profiles.find(userId)) ?? emptyProfile();
+
+    return { name, email, ...stored };
   }
 }

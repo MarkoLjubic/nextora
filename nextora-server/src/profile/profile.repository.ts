@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { UserEntity } from '../users/user.entity.js';
+import { UsersRepository } from '../users/users.repository.js';
 import { ProfileEntity, WorkExperienceEntity } from './profile.entity.js';
 import type { Profile, WorkExperience } from './profile.js';
 import type { ProfileDto } from './profile.schemas.js';
@@ -16,6 +16,7 @@ export class ProfileRepository {
     private readonly profiles: Repository<ProfileEntity>,
     @InjectRepository(WorkExperienceEntity)
     private readonly experience: Repository<WorkExperienceEntity>,
+    private readonly users: UsersRepository,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -33,9 +34,9 @@ export class ProfileRepository {
     const { name, experience, ...profile } = input;
 
     await this.dataSource.transaction(async (manager) => {
-      // The name lives on the user, and it is written here rather than through
-      // UsersRepository so that it commits or fails with the rest of the save.
-      await manager.update(UserEntity, { id: userId }, { name });
+      // The name lives on the user, so UsersRepository writes it — with this
+      // transaction's manager, so it commits or fails with the rest of the save.
+      await this.users.updateName(userId, name, manager);
       await manager.upsert(ProfileEntity, { userId, ...profile }, ['userId']);
       await manager.delete(WorkExperienceEntity, { profileId: userId });
 
