@@ -102,7 +102,13 @@ describe('Auth (e2e)', () => {
       .map((entity) => entity.tableName)
       .sort();
 
-    expect(tables).toEqual(['email_tokens', 'profiles', 'sessions', 'users']);
+    expect(tables).toEqual([
+      'email_tokens',
+      'profiles',
+      'sessions',
+      'users',
+      'work_experience',
+    ]);
   });
 
   // Deliberately not sign-up or sign-in: SignInService refuses a cross-origin
