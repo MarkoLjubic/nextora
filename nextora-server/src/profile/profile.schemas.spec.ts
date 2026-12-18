@@ -30,9 +30,19 @@ const A_PROFILE: ProfileDto = {
   experience: [A_JOB],
 };
 
+const resultFor = (job: Partial<WorkExperienceDto>) =>
+  workExperienceSchema.safeParse({ ...A_JOB, ...job });
+
 const reasonFor = (job: Partial<WorkExperienceDto>): string | undefined => {
-  const result = workExperienceSchema.safeParse({ ...A_JOB, ...job });
+  const result = resultFor(job);
   return result.success ? undefined : result.error.issues[0].message;
+};
+
+const fieldFor = (
+  job: Partial<WorkExperienceDto>,
+): PropertyKey[] | undefined => {
+  const result = resultFor(job);
+  return result.success ? undefined : [...result.error.issues[0].path];
 };
 
 describe('workExperienceSchema', () => {
@@ -76,6 +86,30 @@ describe('workExperienceSchema', () => {
     );
   });
 
+  it('refuses a job that is neither current nor finished', () => {
+    expect(reasonFor({ isCurrent: false })).toBe(
+      'A job that is not current needs an end date.',
+    );
+  });
+
+  it('reads a missing end date as no end date', () => {
+    const { toMonth: _toMonth, toYear: _toYear, ...withoutEnd } = A_JOB;
+    const result = workExperienceSchema.safeParse(withoutEnd);
+
+    expect(result.success && result.data).toMatchObject({
+      toMonth: null,
+      toYear: null,
+    });
+  });
+
+  it.each([
+    [{ isCurrent: false, toYear: 2024 }, ['toMonth']],
+    [{ isCurrent: false, toMonth: 2 }, ['toYear']],
+    [{ toMonth: 2, toYear: 2024 }, ['toMonth']],
+  ])('names the field %o should mark', (broken, path) => {
+    expect(fieldFor(broken)).toEqual(path);
+  });
+
   it.each([
     [{ role: '   ' }],
     [{ company: '' }],
@@ -110,16 +144,40 @@ describe('profileSchema', () => {
     ).toBe(true);
   });
 
-  it('trims what it stores', () => {
+  it('trims what it stores, the long fields included', () => {
     const parsed = profileSchema.parse({
       ...A_PROFILE,
       name: '  Marko Petrović  ',
       skills: [' React '],
+      summary: '  Six years of experience.\n',
+      languages: '  Serbian (native)  ',
+      experience: [{ ...A_JOB, description: '  Built a dashboard.  ' }],
     });
 
     expect(parsed.name).toBe('Marko Petrović');
     expect(parsed.skills).toEqual(['React']);
+    expect(parsed.summary).toBe('Six years of experience.');
+    expect(parsed.languages).toBe('Serbian (native)');
+    expect(parsed.experience[0].description).toBe('Built a dashboard.');
   });
+
+  it.each([['https://linkedin.com/in/marko'], ['linkedin.com/in/marko'], ['']])(
+    'accepts %s as a link',
+    (linkedin) => {
+      expect(profileSchema.safeParse({ ...A_PROFILE, linkedin }).success).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each([['javascript:alert(1)'], ['data:text/html,<script></script>']])(
+    'refuses %s as a link',
+    (linkedin) => {
+      expect(profileSchema.safeParse({ ...A_PROFILE, linkedin }).success).toBe(
+        false,
+      );
+    },
+  );
 
   it.each([
     [{ name: 'M' }],

@@ -1,29 +1,18 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test, type TestingModule } from '@nestjs/testing';
-import {
-  ThrottlerStorage,
-  type ThrottlerStorageService,
-} from '@nestjs/throttler';
+import type { TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/configure-app.js';
 import type { Profile, WorkExperience } from '../src/profile/profile.js';
 import type { ProfileDto } from '../src/profile/profile.schemas.js';
-
-// Needs the database running: docker compose up -d
-
-const PASSWORD = 'river-stone-42';
-
-/** A separate address per spec, so none of them spends another's rate limit. */
-const address = (spec: string) => `marko+${spec}@example.com`;
-
-/** The session cookie is Secure, which superagent's jar drops over plain HTTP. */
-const cookieOf = (response: request.Response): string =>
-  (response.headers['set-cookie'] as unknown as string[])
-    .map((cookie) => cookie.split(';')[0])
-    .join('; ');
+import {
+  address,
+  bootstrapApp,
+  cookieOf,
+  PASSWORD,
+  resetThrottler,
+  truncateAll,
+} from './support.js';
 
 const CURRENT_JOB: WorkExperience = {
   role: 'Frontend developer',
@@ -65,18 +54,10 @@ describe('Profile (e2e)', () => {
   let moduleRef: TestingModule;
   let app: INestApplication<App>;
   let dataSource: DataSource;
-  let throttler: ThrottlerStorageService;
 
   beforeAll(async () => {
-    moduleRef = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    configureApp(app);
-    await app.init();
+    ({ moduleRef, app } = await bootstrapApp());
     dataSource = moduleRef.get(DataSource);
-    throttler = moduleRef.get<ThrottlerStorageService>(ThrottlerStorage);
   });
 
   afterAll(async () => {
@@ -84,8 +65,8 @@ describe('Profile (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await dataSource.query('TRUNCATE users, sessions, email_tokens CASCADE');
-    throttler.onApplicationShutdown();
+    await truncateAll(dataSource);
+    resetThrottler(moduleRef);
   });
 
   const api = () => request(app.getHttpServer());
@@ -182,16 +163,38 @@ describe('Profile (e2e)', () => {
       { ...CURRENT_JOB, toMonth: 2, toYear: 2024 },
       'A job marked as current cannot have an end date.',
     ],
+    [
+      'a finished job with no end date',
+      { ...EARLIER_JOB, toMonth: null, toYear: null },
+      'A job that is not current needs an end date.',
+    ],
   ])('refuses %s', async (_case, job, expected) => {
-    const cookie = await accountFor(`invalid-${String(job.toYear)}`);
+    const cookie = await accountFor(`invalid-${_case.replace(/ /g, '-')}`);
 
     const { body } = await putProfile(cookie, {
       ...FILLED_IN,
       experience: [job],
     }).expect(400);
 
-    // The index tells the client which card to mark.
-    expect(body.message).toEqual([`experience.0: ${expected}`]);
+    // The path tells the client which card to mark, and which field in it.
+    expect(body.message).toEqual([`experience.0.toMonth: ${expected}`]);
+  });
+
+  /**
+   * The `account` throttler counts every request whose body names an email, and
+   * the document this route answers with carries the account's own address. A
+   * client that saves back what it read is the ordinary case, so it must not run
+   * into a limit meant for guessing at passwords.
+   */
+  it('takes save after save of the document it just answered with', async () => {
+    const cookie = await accountFor('resaved');
+    const { body } = await getProfile(cookie).expect(200);
+
+    for (let save = 1; save <= 6; save++) {
+      await putProfile(cookie, { ...body, title: `Developer ${save}` }).expect(
+        200,
+      );
+    }
   });
 
   it('keeps one account out of the profile belonging to another', async () => {
