@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import * as authApi from '../services/auth'
-import type { SignUpInput } from '../services/auth'
-import type { User } from '../types/auth'
+import * as authApi from '../../services/auth'
+import type { SignUpInput } from '../../services/auth'
+import type { User } from '../../types/auth'
 import { AuthContext, type AuthStatus } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {

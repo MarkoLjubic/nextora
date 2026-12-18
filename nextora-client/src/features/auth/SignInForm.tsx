@@ -1,6 +1,6 @@
 import { CircleNotch, SignIn } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
-import { useAuth } from '../../hooks/useAuth'
+import { useAuth } from '../../contexts/AuthProvider'
 import { requestPasswordReset } from '../../services/auth'
 import { AuthError, AuthNotice } from './AuthNotice'
 import { errorMessage, validateSignIn } from './messages'

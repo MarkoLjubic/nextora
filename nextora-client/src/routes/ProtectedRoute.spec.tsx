@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { AuthProvider } from '../context/AuthProvider'
+import { AuthProvider } from '../contexts/AuthProvider'
 import type { User } from '../types/auth'
 import { ProtectedRoute } from './ProtectedRoute'
 

@@ -1,6 +1,6 @@
 import { createContext } from 'react'
-import type { SignUpInput } from '../services/auth'
-import type { User } from '../types/auth'
+import type { SignUpInput } from '../../services/auth'
+import type { User } from '../../types/auth'
 
 /**
  * `checking` is the state that matters: the session lives in an HttpOnly

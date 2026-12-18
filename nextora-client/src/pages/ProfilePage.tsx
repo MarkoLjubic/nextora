@@ -1,4 +1,4 @@
-import { useAuth } from '../hooks/useAuth'
+import { useAuth } from '../contexts/AuthProvider'
 
 export function ProfilePage() {
   const { user } = useAuth()

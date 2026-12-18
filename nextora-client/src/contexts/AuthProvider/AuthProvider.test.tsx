@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useAuth } from '../hooks/useAuth'
-import type { User } from '../types/auth'
+import { useAuth } from './useAuth'
+import type { User } from '../../types/auth'
 import { AuthProvider } from './AuthProvider'
 
 const MARKO: User = {

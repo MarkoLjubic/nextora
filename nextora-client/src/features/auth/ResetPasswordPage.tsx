@@ -1,7 +1,7 @@
 import { CircleNotch, Key } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { useAuth } from '../../hooks/useAuth'
+import { useAuth } from '../../contexts/AuthProvider'
 import { resetPassword } from '../../services/auth'
 import { AuthLayout } from './AuthLayout'
 import { AuthError } from './AuthNotice'
