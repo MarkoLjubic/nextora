@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthProvider'
 import { AuthLayout } from './AuthLayout'
-import { AuthNotice } from './AuthNotice'
+import { Notice } from '../../components/ui/Notice'
 import { SignInForm } from './SignInForm'
 import { SignUpForm } from './SignUpForm'
 
@@ -85,7 +85,7 @@ export function AuthPage() {
         <p className="text-muted">{copy.subtitle}</p>
       </div>
 
-      {state?.notice ? <AuthNotice>{state.notice}</AuthNotice> : null}
+      {state?.notice ? <Notice>{state.notice}</Notice> : null}
 
       {mode === 'sign-in' ? (
         <SignInForm />

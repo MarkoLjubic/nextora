@@ -1,11 +1,11 @@
 import { CircleNotch, UserPlus } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../contexts/AuthProvider'
-import { AuthError } from './AuthNotice'
+import { ErrorNotice } from '../../components/ui/ErrorNotice'
 import { errorMessage, validateSignUp } from './messages'
-import { PasswordField } from './PasswordField'
-import { PasswordStrength } from './PasswordStrength'
-import { TextField } from './TextField'
+import { PasswordField } from '../../components/ui/PasswordField'
+import { PasswordStrength } from '../../components/ui/PasswordStrength'
+import { TextField } from '../../components/ui/TextField'
 
 export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
   const { signUp } = useAuth()
@@ -90,7 +90,7 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
         I accept the terms of use and the privacy policy
       </label>
 
-      {error ? <AuthError>{error}</AuthError> : null}
+      {error ? <ErrorNotice>{error}</ErrorNotice> : null}
 
       <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
         {busy ? <CircleNotch weight="regular" /> : <UserPlus weight="regular" />}

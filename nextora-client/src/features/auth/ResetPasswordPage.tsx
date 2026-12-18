@@ -4,10 +4,10 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthProvider'
 import { resetPassword } from '../../services/auth'
 import { AuthLayout } from './AuthLayout'
-import { AuthError } from './AuthNotice'
+import { ErrorNotice } from '../../components/ui/ErrorNotice'
 import { errorMessage, validateNewPassword } from './messages'
-import { PasswordField } from './PasswordField'
-import { PasswordStrength } from './PasswordStrength'
+import { PasswordField } from '../../components/ui/PasswordField'
+import { PasswordStrength } from '../../components/ui/PasswordStrength'
 
 const DEAD_LINK = 'This link is invalid or has expired. Ask for a new one.'
 
@@ -32,7 +32,7 @@ export function ResetPasswordPage() {
     return (
       <AuthLayout>
         <h2>New password</h2>
-        <AuthError>{DEAD_LINK}</AuthError>
+        <ErrorNotice>{DEAD_LINK}</ErrorNotice>
         <Link className="btn btn-secondary btn-block" to="/login">
           Back to sign in
         </Link>
@@ -91,7 +91,7 @@ export function ResetPasswordPage() {
           autoComplete="new-password"
         />
 
-        {error ? <AuthError>{error}</AuthError> : null}
+        {error ? <ErrorNotice>{error}</ErrorNotice> : null}
 
         <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
           {busy ? <CircleNotch weight="regular" /> : <Key weight="regular" />}

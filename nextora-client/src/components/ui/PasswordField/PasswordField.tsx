@@ -1,5 +1,6 @@
 import { Eye, EyeSlash } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
+import styles from './PasswordField.module.css'
 
 interface PasswordFieldProps {
   label: string
@@ -25,11 +26,11 @@ export function PasswordField({
 
   return (
     <div className="field">
-      <div className="field-row">
+      <div className={styles.row}>
         <label htmlFor={id}>{label}</label>
         {action}
       </div>
-      <div className="password-input">
+      <div className={styles.input}>
         <input
           id={id}
           className="input"

@@ -1,0 +1,7 @@
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 13px;
+  color: var(--color-accent-200);
+}

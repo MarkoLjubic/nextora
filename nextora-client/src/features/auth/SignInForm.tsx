@@ -2,10 +2,11 @@ import { CircleNotch, SignIn } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../contexts/AuthProvider'
 import { requestPasswordReset } from '../../services/auth'
-import { AuthError, AuthNotice } from './AuthNotice'
+import { ErrorNotice } from '../../components/ui/ErrorNotice'
+import { Notice } from '../../components/ui/Notice'
 import { errorMessage, validateSignIn } from './messages'
-import { PasswordField } from './PasswordField'
-import { TextField } from './TextField'
+import { PasswordField } from '../../components/ui/PasswordField'
+import { TextField } from '../../components/ui/TextField'
 
 /** Navigation is AuthPage's: the session turning live is what moves the page. */
 export function SignInForm() {
@@ -78,9 +79,9 @@ export function SignInForm() {
         }
       />
 
-      {notice ? <AuthNotice>{notice}</AuthNotice> : null}
+      {notice ? <Notice>{notice}</Notice> : null}
 
-      {error ? <AuthError>{error}</AuthError> : null}
+      {error ? <ErrorNotice>{error}</ErrorNotice> : null}
 
       <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
         {busy ? <CircleNotch weight="regular" /> : <SignIn weight="regular" />}

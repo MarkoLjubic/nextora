@@ -113,55 +113,6 @@
   font-size: 14px;
 }
 
-.field-row {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-}
-
-.field-row label {
-  margin-right: auto;
-}
-
-.password-input {
-  position: relative;
-}
-
-.password-input button {
-  all: unset;
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  color: var(--color-neutral-400);
-}
-
-.password-input button:hover {
-  color: var(--color-text);
-}
-
-.auth-notice,
-.auth-error {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: 13px;
-}
-
-.auth-notice {
-  padding: 10px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-accent-900);
-  color: var(--color-accent-200);
-}
-
-.auth-error {
-  color: var(--color-accent-200);
-}
-
 .auth-switch {
   text-align: center;
 }
@@ -177,30 +128,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.password-strength {
-  display: flex;
-  gap: 4px;
-}
-
-.password-strength span {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--color-neutral-800);
-}
-
-.password-strength span.met {
-  background: var(--color-accent-700);
-}
-
-.password-strength span.strong {
-  background: var(--color-accent);
-}
-
-.password-strength-label {
-  font-size: 12px;
 }
 
 .checkbox {
