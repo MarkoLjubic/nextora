@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { User } from '../users/user.js';
 import type { Profile } from './profile.js';
+import type { ProfileDto } from './profile.schemas.js';
 import { ProfileRepository, type StoredProfile } from './profile.repository.js';
 
 /** An account that has never saved: a form to fill in, not an error. */
@@ -30,5 +31,11 @@ export class ProfileService {
     const stored = (await this.profiles.find(user.id)) ?? EMPTY;
 
     return { name: user.name, email: user.email, ...stored };
+  }
+
+  async save(user: User, input: ProfileDto): Promise<Profile> {
+    await this.profiles.save(user.id, input);
+
+    return this.get({ ...user, name: input.name });
   }
 }

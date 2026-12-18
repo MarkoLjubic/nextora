@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { UserEntity } from '../users/user.entity.js';
 import { ProfileEntity, WorkExperienceEntity } from './profile.entity.js';
 import type { Profile, WorkExperience } from './profile.js';
+import type { ProfileDto } from './profile.schemas.js';
 
 /** What these tables hold: the document minus the fields that live on the user. */
 export type StoredProfile = Omit<Profile, 'name' | 'email'>;
@@ -14,7 +16,41 @@ export class ProfileRepository {
     private readonly profiles: Repository<ProfileEntity>,
     @InjectRepository(WorkExperienceEntity)
     private readonly experience: Repository<WorkExperienceEntity>,
+    private readonly dataSource: DataSource,
   ) {}
+
+  /**
+   * Replaces the whole document, which is what the screen's single save button
+   * means. One transaction covers the profile row, the jobs and the user's
+   * name: a failure between them would otherwise leave the name saved and the
+   * rest of the profile not, or clear the jobs without writing the new ones.
+   *
+   * The jobs are deleted and re-inserted rather than matched up, so each save
+   * gives them fresh ids. Nothing outside refers to a single job yet; a CV that
+   * cites one would change that.
+   */
+  async save(userId: string, input: ProfileDto): Promise<void> {
+    const { name, experience, ...profile } = input;
+
+    await this.dataSource.transaction(async (manager) => {
+      // The name lives on the user, and it is written here rather than through
+      // UsersRepository so that it commits or fails with the rest of the save.
+      await manager.update(UserEntity, { id: userId }, { name });
+      await manager.upsert(ProfileEntity, { userId, ...profile }, ['userId']);
+      await manager.delete(WorkExperienceEntity, { profileId: userId });
+
+      if (experience.length) {
+        await manager.insert(
+          WorkExperienceEntity,
+          experience.map((job, position) => ({
+            ...job,
+            profileId: userId,
+            position,
+          })),
+        );
+      }
+    });
+  }
 
   /** Null when the account has never saved a profile. */
   async find(userId: string): Promise<StoredProfile | null> {
