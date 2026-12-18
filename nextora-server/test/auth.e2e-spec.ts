@@ -1,56 +1,36 @@
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
-import { Test, type TestingModule } from '@nestjs/testing';
-import {
-  ThrottlerStorage,
-  type ThrottlerStorageService,
-} from '@nestjs/throttler';
+import type { TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import { AppModule } from '../src/app.module.js';
-import { configureApp } from '../src/configure-app.js';
 import { PasswordResetMail } from '../src/auth/password-reset.mailer.js';
 import type { Env } from '../src/config/env.js';
+import {
+  address,
+  bootstrapApp,
+  cookieOf,
+  PASSWORD,
+  resetThrottler,
+  truncateAll,
+} from './support.js';
 
-// Needs the database running: docker compose up -d
-
-const PASSWORD = 'river-stone-42';
 const NEW_PASSWORD = 'copper-kettle-7';
-
-/** A separate address per spec, so none of them spends another's budget. */
-const address = (spec: string) => `marko+${spec}@example.com`;
-
-/**
- * The session cookie is `Secure`, which superagent's jar will not store over
- * plain HTTP, so requests carry it by hand. That also keeps the test on the
- * same cookie production sets, rather than a relaxed one.
- */
-const cookieOf = (response: request.Response): string =>
-  (response.headers['set-cookie'] as unknown as string[])
-    .map((cookie) => cookie.split(';')[0])
-    .join('; ');
 
 describe('Auth (e2e)', () => {
   const mailbox = new InMemoryMailTransport();
   let moduleRef: TestingModule;
   let app: INestApplication<App>;
   let dataSource: DataSource;
-  let throttler: ThrottlerStorageService;
   let corsOrigin: string;
 
   beforeAll(async () => {
-    moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(MailTransport)
-      .useValue(mailbox)
-      .compile();
+    ({ moduleRef, app } = await bootstrapApp((builder) =>
+      builder.overrideProvider(MailTransport).useValue(mailbox),
+    ));
 
-    app = moduleRef.createNestApplication();
-    configureApp(app);
-    await app.init();
     dataSource = moduleRef.get(DataSource);
-    throttler = moduleRef.get<ThrottlerStorageService>(ThrottlerStorage);
     corsOrigin = moduleRef
       .get(ConfigService<Env, true>)
       .get('CORS_ORIGIN', { infer: true });
@@ -61,16 +41,9 @@ describe('Auth (e2e)', () => {
   });
 
   beforeEach(async () => {
-    // CASCADE because the profile tables reference users: naming them here
-    // instead would make this spec grow a line per table added elsewhere.
-    await dataSource.query('TRUNCATE users, sessions, email_tokens CASCADE');
+    await truncateAll(dataSource);
     mailbox.clear();
-    // The rate limits are counted for the lifetime of the app, which outlives
-    // every spec here, so sign-up's ten per hour would run out as specs were
-    // added. onApplicationShutdown is the one public call that clears both the
-    // counters and the hit timestamps that restore them; increment() starts
-    // the sweep it stops again.
-    throttler.onApplicationShutdown();
+    resetThrottler(moduleRef);
   });
 
   const api = () => request(app.getHttpServer());
