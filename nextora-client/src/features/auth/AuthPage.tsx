@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthProvider'
-import { AuthLayout } from './AuthLayout'
+import { AuthLayout } from '../../components/feature/auth/AuthLayout'
 import { Notice } from '../../components/ui/Notice'
 import { SignInForm } from './SignInForm'
 import { SignUpForm } from './SignUpForm'

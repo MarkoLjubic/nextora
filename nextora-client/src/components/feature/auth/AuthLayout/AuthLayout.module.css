@@ -1,0 +1,82 @@
+/* The auth screen: the design's two columns, stacked once there is no room. */
+
+.screen {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: center;
+  justify-items: center;
+  min-height: 100vh;
+  padding: var(--space-8);
+}
+
+@media (min-width: 900px) {
+  .screen {
+    /* Both columns are sized to their content and the pair is centred, so the
+       distance between the text and the card stays 64px however wide the
+       screen gets. A 1fr left column pushed the card to the far edge. */
+    grid-template-columns: minmax(0, 48ch) minmax(0, 420px);
+    justify-content: center;
+    gap: 64px;
+    justify-items: stretch;
+  }
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 48ch;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.brand p {
+  margin: 0;
+}
+
+.brandMark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: 500;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--color-neutral-400);
+}
+
+.points li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+}
+
+.card h2 {
+  margin: 0 0 var(--space-1);
+  font-size: 24px;
+}
+
+.card p {
+  margin: 0;
+  font-size: 14px;
+}

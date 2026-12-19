@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { ProtectedRoute } from './ProtectedRoute'
+import { ProtectedRoute } from '../components/feature/auth/ProtectedRoute'
 import { Layout } from '../components/Layout'
 import { AuthPage } from '../features/auth/AuthPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
