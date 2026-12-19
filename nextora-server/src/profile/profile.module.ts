@@ -1,0 +1,18 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { UsersModule } from '../users/users.module.js';
+import { ProfileController } from './profile.controller.js';
+import { ProfileEntity } from './profile.entity.js';
+import { ProfileRepository } from './profile.repository.js';
+import { ProfileService } from './profile.service.js';
+import { WorkExperienceEntity } from './work-experience.entity.js';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([ProfileEntity, WorkExperienceEntity]),
+    UsersModule,
+  ],
+  controllers: [ProfileController],
+  providers: [ProfileRepository, ProfileService],
+})
+export class ProfileModule {}
