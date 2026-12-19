@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthProvider'
 import { resetPassword } from '../../services/auth'
 import { AuthLayout } from '../../components/feature/auth/AuthLayout'
 import { ErrorNotice } from '../../components/ui/ErrorNotice'
-import { errorMessage, validateNewPassword } from './messages'
+import { errorMessage, validateNewPassword } from '../../helpers/authMessages'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { PasswordStrength } from '../../components/ui/PasswordStrength'
 

@@ -1,4 +1,4 @@
-import { ApiError } from '../../services/api'
+import { ApiError } from '../services/api'
 
 /** Everything in here is copy the user reads, so it is Serbian, from the design. */
 

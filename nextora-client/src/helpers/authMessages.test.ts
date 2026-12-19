@@ -1,4 +1,4 @@
-import { ApiError } from '../../services/api'
+import { ApiError } from '../services/api'
 import {
   errorMessage,
   passwordLabel,
@@ -7,7 +7,7 @@ import {
   validateSignIn,
   validateSignUp,
   type SignUpFields,
-} from './messages'
+} from './authMessages'
 
 const FILLED: SignUpFields = {
   name: 'Marko Petrović',

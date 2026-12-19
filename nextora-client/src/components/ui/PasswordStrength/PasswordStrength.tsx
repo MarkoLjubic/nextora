@@ -1,4 +1,4 @@
-import { passwordLabel, passwordScore } from '../../../features/auth/messages'
+import { passwordLabel, passwordScore } from '../../../helpers/authMessages'
 import styles from './PasswordStrength.module.css'
 
 const BARS = [1, 2, 3, 4]

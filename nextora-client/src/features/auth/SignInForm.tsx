@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthProvider'
 import { requestPasswordReset } from '../../services/auth'
 import { ErrorNotice } from '../../components/ui/ErrorNotice'
 import { Notice } from '../../components/ui/Notice'
-import { errorMessage, validateSignIn } from './messages'
+import { errorMessage, validateSignIn } from '../../helpers/authMessages'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { TextField } from '../../components/ui/TextField'
 
