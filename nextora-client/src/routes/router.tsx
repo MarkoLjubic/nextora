@@ -1,6 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { ProtectedRoute } from '../components/feature/auth/ProtectedRoute'
-import { Layout } from '../components/Layout'
+import { Layout } from '../components/feature/shell/Layout'
 import { AuthPage } from '../features/auth/AuthPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { ApplicationsPage } from '../pages/ApplicationsPage'

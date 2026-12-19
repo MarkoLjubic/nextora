@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router-dom'
-import { useAuth } from '../contexts/AuthProvider'
-import { LogoutDialog } from './LogoutDialog'
+import { useAuth } from '../../../../contexts/AuthProvider'
+import { LogoutDialog } from '../LogoutDialog'
+import styles from './Layout.module.css'
 
 export function Layout() {
   const { user, signOut } = useAuth()
@@ -24,7 +25,7 @@ export function Layout() {
 
   return (
     <>
-      <header className="header">
+      <header className={styles.header}>
         <nav>
           <Link to="/applications">Applications</Link>
           <Link to="/profile">Profile</Link>
@@ -36,7 +37,7 @@ export function Layout() {
           </button>
         </div>
       </header>
-      <main className="main">
+      <main className={styles.page}>
         <Outlet />
       </main>
 
