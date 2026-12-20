@@ -1,11 +1,12 @@
 import { CircleNotch, UserPlus } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
-import { useAuth } from '../../contexts/AuthProvider'
-import { ErrorNotice } from '../../components/ui/ErrorNotice'
-import { errorMessage, validateSignUp } from '../../helpers/authMessages'
-import { PasswordField } from '../../components/ui/PasswordField'
-import { PasswordStrength } from '../../components/ui/PasswordStrength'
-import { TextField } from '../../components/ui/TextField'
+import { ErrorNotice } from '../../../../components/ui/ErrorNotice'
+import { PasswordField } from '../../../../components/ui/PasswordField'
+import { PasswordStrength } from '../../../../components/ui/PasswordStrength'
+import { TextField } from '../../../../components/ui/TextField'
+import { useAuth } from '../../../../contexts/AuthProvider'
+import { errorMessage, validateSignUp } from '../../../../helpers/authMessages'
+import styles from './SignUpForm.module.css'
 
 export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
   const { signUp } = useAuth()
@@ -45,7 +46,7 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
   }
 
   return (
-    <form className="auth-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
+    <form className={styles.form} noValidate onSubmit={(e) => void handleSubmit(e)}>
       <TextField
         label="Full name"
         value={name}
@@ -63,7 +64,7 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
         autoComplete="email"
       />
 
-      <div className="field-group">
+      <div className={styles.fieldGroup}>
         <PasswordField
           label="Password"
           value={password}
@@ -81,7 +82,7 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
         autoComplete="new-password"
       />
 
-      <label className="checkbox">
+      <label className={styles.terms}>
         <input
           type="checkbox"
           checked={acceptedTerms}

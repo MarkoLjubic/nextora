@@ -1,12 +1,13 @@
 import { CircleNotch, SignIn } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
-import { useAuth } from '../../contexts/AuthProvider'
-import { requestPasswordReset } from '../../services/auth'
-import { ErrorNotice } from '../../components/ui/ErrorNotice'
-import { Notice } from '../../components/ui/Notice'
-import { errorMessage, validateSignIn } from '../../helpers/authMessages'
-import { PasswordField } from '../../components/ui/PasswordField'
-import { TextField } from '../../components/ui/TextField'
+import { ErrorNotice } from '../../../../components/ui/ErrorNotice'
+import { Notice } from '../../../../components/ui/Notice'
+import { PasswordField } from '../../../../components/ui/PasswordField'
+import { TextField } from '../../../../components/ui/TextField'
+import { useAuth } from '../../../../contexts/AuthProvider'
+import { errorMessage, validateSignIn } from '../../../../helpers/authMessages'
+import { requestPasswordReset } from '../../../../services/auth'
+import styles from './SignInForm.module.css'
 
 /** Navigation is AuthPage's: the session turning live is what moves the page. */
 export function SignInForm() {
@@ -58,7 +59,7 @@ export function SignInForm() {
   return (
     // noValidate: the browser's own bubble would fire first and contradict the
     // wording the design asks for. type="email" stays for the keyboard.
-    <form className="auth-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
+    <form className={styles.form} noValidate onSubmit={(e) => void handleSubmit(e)}>
       <TextField
         label="Email"
         type="email"
@@ -73,7 +74,7 @@ export function SignInForm() {
         value={password}
         onChange={setPassword}
         action={
-          <button type="button" className="link-button" onClick={handleForgotten}>
+          <button type="button" className={styles.link} onClick={handleForgotten}>
             Forgotten password?
           </button>
         }

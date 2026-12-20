@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../contexts/AuthProvider'
 import { AuthLayout } from '../../components/feature/auth/AuthLayout'
 import { Notice } from '../../components/ui/Notice'
-import { SignInForm } from './SignInForm'
-import { SignUpForm } from './SignUpForm'
+import { useAuth } from '../../contexts/AuthProvider'
+import { SignInForm } from './components/SignInForm'
+import { SignUpForm } from './components/SignUpForm'
+import styles from './AuthPage.module.css'
 
 interface AuthLocationState {
   from?: { pathname: string }
@@ -93,7 +94,7 @@ export function AuthPage() {
         <SignUpForm onRegistered={() => setRegistered(true)} />
       )}
 
-      <p className="text-muted auth-switch">
+      <p className={`text-muted ${styles.switch}`}>
         {copy.switchText}
         <a
           href={copy.switchTo}

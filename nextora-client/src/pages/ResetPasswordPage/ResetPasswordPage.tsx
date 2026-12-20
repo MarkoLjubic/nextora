@@ -1,13 +1,14 @@
 import { CircleNotch, Key } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
-import { useAuth } from '../../contexts/AuthProvider'
-import { resetPassword } from '../../services/auth'
 import { AuthLayout } from '../../components/feature/auth/AuthLayout'
 import { ErrorNotice } from '../../components/ui/ErrorNotice'
-import { errorMessage, validateNewPassword } from '../../helpers/authMessages'
 import { PasswordField } from '../../components/ui/PasswordField'
 import { PasswordStrength } from '../../components/ui/PasswordStrength'
+import { useAuth } from '../../contexts/AuthProvider'
+import { errorMessage, validateNewPassword } from '../../helpers/authMessages'
+import { resetPassword } from '../../services/auth'
+import styles from './ResetPasswordPage.module.css'
 
 const DEAD_LINK = 'This link is invalid or has expired. Ask for a new one.'
 
@@ -72,8 +73,8 @@ export function ResetPasswordPage() {
         <p className="text-muted">Choose the password you will sign in with from now on.</p>
       </div>
 
-      <form className="auth-form" noValidate onSubmit={(e) => void handleSubmit(e)}>
-        <div className="field-group">
+      <form className={styles.form} noValidate onSubmit={(e) => void handleSubmit(e)}>
+        <div className={styles.fieldGroup}>
           <PasswordField
             label="New password"
             value={password}

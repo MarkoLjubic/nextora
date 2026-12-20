@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../../../../contexts/AuthProvider'
-import { AuthPage } from '../../../../features/auth/AuthPage'
+import { AuthPage } from '../../../../pages/AuthPage'
 import type { User } from '../../../../types/auth'
 import { Layout } from './Layout'
 
