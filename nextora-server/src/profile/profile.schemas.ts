@@ -1,0 +1,111 @@
+import { z } from 'zod';
+
+/**
+ * Years are a fixed range rather than "not in the future": the schema is built
+ * when the module loads, so a current-year bound would freeze on the day the
+ * server started and begin refusing valid input after New Year.
+ */
+const EARLIEST_YEAR = 1950;
+const LATEST_YEAR = 2100;
+
+const month = z.int().min(1).max(12);
+const year = z.int().min(EARLIEST_YEAR).max(LATEST_YEAR);
+
+/**
+ * An end date is stored as null, and a client that leaves the key out means the
+ * same thing as one that sends null: an empty date field in a form is usually
+ * dropped by `JSON.stringify` rather than serialised.
+ */
+const endMonth = month.nullish().transform((value) => value ?? null);
+const endYear = year.nullish().transform((value) => value ?? null);
+
+/** A month and a year as one number, so two dates compare in one step. */
+const asMonths = (y: number, m: number) => y * 12 + m;
+
+export const workExperienceSchema = z
+  .object({
+    role: z.string().trim().min(1).max(120),
+    company: z.string().trim().min(1).max(120),
+    fromMonth: month,
+    fromYear: year,
+    toMonth: endMonth,
+    toYear: endYear,
+    isCurrent: z.boolean(),
+    description: z.string().trim().max(2000),
+  })
+  /**
+   * Every issue names the field the form should mark rather than the job alone:
+   * answering 400 from the schema instead of letting a database constraint fail
+   * is only worth it if the answer says which input is wrong.
+   *
+   * A job is either current with no end date, or finished with both halves of
+   * one — "neither" would store a row the client cannot render, since it has
+   * neither an end date to show nor a reason to show "to date" instead.
+   */
+  .superRefine(({ fromMonth, fromYear, toMonth, toYear, isCurrent }, ctx) => {
+    const fail = (path: 'toMonth' | 'toYear', message: string) =>
+      ctx.addIssue({ code: 'custom', path: [path], message });
+
+    if (isCurrent) {
+      if (toMonth !== null || toYear !== null) {
+        fail('toMonth', 'A job marked as current cannot have an end date.');
+      }
+      return;
+    }
+
+    if (toMonth === null && toYear === null) {
+      fail('toMonth', 'A job that is not current needs an end date.');
+      return;
+    }
+
+    if (toMonth === null || toYear === null) {
+      fail(
+        toMonth === null ? 'toMonth' : 'toYear',
+        'An end date needs both a month and a year.',
+      );
+      return;
+    }
+
+    if (asMonths(toYear, toMonth) < asMonths(fromYear, fromMonth)) {
+      fail('toMonth', 'The end date is before the start date.');
+    }
+  });
+export type WorkExperienceDto = z.infer<typeof workExperienceSchema>;
+
+/**
+ * Kept as it was typed, so 'linkedin.com/in/marko' stays a bare address — but
+ * the profile screen renders this as a link, and a value carrying a scheme of
+ * its own must be one a browser may follow: `javascript:` in an href runs when
+ * the owner clicks their own profile.
+ */
+const link = z
+  .string()
+  .trim()
+  .max(200)
+  .refine(
+    (value) =>
+      !/^[a-z][a-z0-9+.-]*:/i.test(value) || /^https?:\/\//i.test(value),
+    { message: 'A link has to start with https:// or leave the scheme out.' },
+  );
+
+/**
+ * The whole document the profile screen saves at once. Every field is bounded:
+ * without a cap, one request could write megabytes into a row.
+ *
+ * `email` is deliberately absent — it is what the account signs in with, and
+ * changing it needs a verification flow this route does not have.
+ */
+export const profileSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  title: z.string().trim().max(120),
+  phone: z.string().trim().max(40),
+  city: z.string().trim().max(80),
+  linkedin: link,
+  summary: z.string().trim().max(2000),
+  languages: z.string().trim().max(500),
+  school: z.string().trim().max(160),
+  degree: z.string().trim().max(160),
+  skills: z.array(z.string().trim().min(1).max(60)).max(50),
+  experience: z.array(workExperienceSchema).max(20),
+});
+export type ProfileDto = z.infer<typeof profileSchema>;

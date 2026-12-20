@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { QueryFailedError, Repository } from 'typeorm';
+import { type EntityManager, QueryFailedError, Repository } from 'typeorm';
 import { EmailAlreadyTakenError } from './email-already-taken.error.js';
 import { normalizeEmail } from './normalize-email.js';
 import { UserEntity } from './user.entity.js';
@@ -65,6 +65,20 @@ export class UsersRepository {
 
   async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     await this.users.update({ id }, { passwordHash });
+  }
+
+  /**
+   * `name` is part of the profile document, but it lives on the user, so the
+   * write belongs here with the table's other writes. `manager` lets a caller
+   * enlist it in its own transaction: a profile save stores the name together
+   * with the rest of the document, or stores none of it.
+   */
+  async updateName(
+    id: string,
+    name: string,
+    manager: EntityManager = this.users.manager,
+  ): Promise<void> {
+    await manager.update(UserEntity, { id }, { name });
   }
 }
 
