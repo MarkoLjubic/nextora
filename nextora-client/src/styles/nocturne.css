@@ -3,7 +3,8 @@
  *
  * Do not edit by hand: the tokens are generated from the design's theme, so a
  * change belongs in the export and gets copied back over this file. Anything
- * this application needs on top of the system goes in index.css.
+ * this application needs on top of the system goes in the CSS module of the
+ * component that owns it.
  */
 /* Nocturne — design-system tokens and component classes. This file is the source of truth for the system's look; retune it here and see readme.md. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');

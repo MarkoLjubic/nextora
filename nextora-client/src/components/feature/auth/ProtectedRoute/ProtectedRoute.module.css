@@ -1,0 +1,5 @@
+/* The frame held while the session check is in flight: same padding the page
+ * area gets, so the layout does not jump once the answer arrives. */
+.pending {
+  padding: var(--space-8);
+}
