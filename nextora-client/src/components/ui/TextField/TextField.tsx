@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { FormField } from '../FormField'
+import styles from './TextField.module.css'
 
 interface TextFieldProps {
   label: string
@@ -7,6 +8,10 @@ interface TextFieldProps {
   type?: 'text' | 'email'
   placeholder?: string
   autoComplete?: string
+  maxLength?: number
+  error?: string
+  /** For a value the account owns but this screen may not change. */
+  readOnly?: boolean
 }
 
 export function TextField({
@@ -16,21 +21,26 @@ export function TextField({
   type = 'text',
   placeholder,
   autoComplete,
+  maxLength,
+  error,
+  readOnly,
 }: TextFieldProps) {
-  const id = useId()
-
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        className="input"
-        type={type}
-        value={value}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </div>
+    <FormField label={label} error={error}>
+      {({ id, describedBy }) => (
+        <input
+          id={id}
+          aria-describedby={describedBy}
+          className={readOnly ? `input ${styles.readOnly}` : 'input'}
+          type={type}
+          value={value}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          maxLength={maxLength}
+          readOnly={readOnly}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )}
+    </FormField>
   )
 }
