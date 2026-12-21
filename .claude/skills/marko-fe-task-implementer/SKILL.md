@@ -84,6 +84,14 @@ Queries go through the accessible name, as the existing specs do: `getByLabelTex
 `getByRole('button', { name: /Sign in/ })`. Be careful when a step swaps a native control for a
 Radix one — Radix renders a `<button role="checkbox">` rather than an `<input>`, so the role query
 still matches but the accessible name now comes from the `Label` and has to be kept word for word.
+A Radix control inside a `<form>` also needs `ResizeObserver` stubbed in `src/test/setup.ts`, which
+jsdom has no implementation for.
+
+When a step reaches for a component the plan did not settle, the order is Radix first, then native
+when the primitive cannot do the job or would cost more than it is worth — and a stop to agree on a
+popular library with the user when the fallback would mean hand-rolling a component's hard parts.
+Say which of the three it was and why; do not quietly hand-roll, and do not force Radix through a
+place it does not fit.
 
 ## Commits
 
