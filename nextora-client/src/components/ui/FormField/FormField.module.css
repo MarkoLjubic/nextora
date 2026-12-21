@@ -1,3 +1,15 @@
+/* The label's line when something shares it, so the two sit on one baseline
+ * and the label keeps the left. */
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.labelRow label {
+  margin-right: auto;
+}
+
 /* The message under a control, the way the design marks a bad date range on a
  * job: a line of accent text rather than a block with an icon, which is what
  * ErrorNotice is for. */

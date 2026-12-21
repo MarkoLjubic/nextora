@@ -11,6 +11,8 @@ interface FieldIds {
 interface FormFieldProps {
   label: string
   error?: string
+  /** Sits on the label's line, for the sign-in form's forgotten-password link. */
+  action?: ReactNode
   children: (ids: FieldIds) => ReactNode
 }
 
@@ -22,13 +24,20 @@ interface FormFieldProps {
  * design system's `.field > label` is a direct-child selector, so the label
  * stays a child of this element and nothing wraps it.
  */
-export function FormField({ label, error, children }: FormFieldProps) {
+export function FormField({ label, error, action, children }: FormFieldProps) {
   const id = useId()
   const errorId = `${id}-error`
 
   return (
     <div className="field">
-      <Label.Root htmlFor={id}>{label}</Label.Root>
+      {action ? (
+        <div className={styles.labelRow}>
+          <Label.Root htmlFor={id}>{label}</Label.Root>
+          {action}
+        </div>
+      ) : (
+        <Label.Root htmlFor={id}>{label}</Label.Root>
+      )}
       {children({ id, describedBy: error ? errorId : undefined })}
       {error ? (
         <p id={errorId} className={styles.error} role="alert">

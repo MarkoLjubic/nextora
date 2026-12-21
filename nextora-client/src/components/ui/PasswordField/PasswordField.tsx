@@ -1,5 +1,6 @@
 import { Eye, EyeSlash } from '@phosphor-icons/react'
-import { useId, useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { FormField } from '../FormField'
 import styles from './PasswordField.module.css'
 
 interface PasswordFieldProps {
@@ -10,7 +11,7 @@ interface PasswordFieldProps {
   /** `new-password` on the sign-up form, so browsers offer to generate one. */
   autoComplete?: string
   /** Rendered next to the label, for the sign-in form's forgotten-password link. */
-  action?: React.ReactNode
+  action?: ReactNode
 }
 
 export function PasswordField({
@@ -21,33 +22,30 @@ export function PasswordField({
   autoComplete = 'current-password',
   action,
 }: PasswordFieldProps) {
-  const id = useId()
   const [revealed, setRevealed] = useState(false)
 
   return (
-    <div className="field">
-      <div className={styles.row}>
-        <label htmlFor={id}>{label}</label>
-        {action}
-      </div>
-      <div className={styles.input}>
-        <input
-          id={id}
-          className="input"
-          type={revealed ? 'text' : 'password'}
-          value={value}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          onChange={(event) => onChange(event.target.value)}
-        />
-        <button
-          type="button"
-          aria-label={revealed ? 'Hide password' : 'Show password'}
-          onClick={() => setRevealed(!revealed)}
-        >
-          {revealed ? <EyeSlash /> : <Eye />}
-        </button>
-      </div>
-    </div>
+    <FormField label={label} action={action}>
+      {({ id }) => (
+        <div className={styles.input}>
+          <input
+            id={id}
+            className="input"
+            type={revealed ? 'text' : 'password'}
+            value={value}
+            placeholder={placeholder}
+            autoComplete={autoComplete}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          <button
+            type="button"
+            aria-label={revealed ? 'Hide password' : 'Show password'}
+            onClick={() => setRevealed(!revealed)}
+          >
+            {revealed ? <EyeSlash /> : <Eye />}
+          </button>
+        </div>
+      )}
+    </FormField>
   )
 }

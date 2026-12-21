@@ -1,5 +1,6 @@
 import { CircleNotch, UserPlus } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
+import { CheckboxField } from '../../../../components/ui/CheckboxField'
 import { ErrorNotice } from '../../../../components/ui/ErrorNotice'
 import { PasswordField } from '../../../../components/ui/PasswordField'
 import { PasswordStrength } from '../../../../components/ui/PasswordStrength'
@@ -82,14 +83,11 @@ export function SignUpForm({ onRegistered }: { onRegistered: () => void }) {
         autoComplete="new-password"
       />
 
-      <label className={styles.terms}>
-        <input
-          type="checkbox"
-          checked={acceptedTerms}
-          onChange={(event) => setAcceptedTerms(event.target.checked)}
-        />
-        I accept the terms of use and the privacy policy
-      </label>
+      <CheckboxField
+        label="I accept the terms of use and the privacy policy"
+        checked={acceptedTerms}
+        onChange={setAcceptedTerms}
+      />
 
       {error ? <ErrorNotice>{error}</ErrorNotice> : null}
 
