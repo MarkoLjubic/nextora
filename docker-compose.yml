@@ -16,6 +16,9 @@ services:
       - '5433:5432'
     volumes:
       - nextora-pgdata:/var/lib/postgresql/data
+      # Pravi nextora_test bazu pri prvom podizanju praznog volume-a. E2e
+      # testovi truncate-uju tabele, pa idu u svoju bazu a ne u razvojnu.
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U nextora -d nextora']
       interval: 10s
