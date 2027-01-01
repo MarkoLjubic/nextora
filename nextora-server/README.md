@@ -45,6 +45,13 @@ docker compose down -v      # zaustavi i obriši podatke
 docker exec -it nextora-postgres psql -U nextora -d nextora   # psql konzola
 ```
 
+Kontejner drži dve baze. `nextora` je razvojna, u njoj stoje tvoji nalozi i
+profili. `nextora_test` je za e2e testove: oni truncate-uju tabele pred svaki
+test, pa bi nad razvojnom bazom brisali sve što si ranije napravio. Test bazu
+pravi `docker/postgres-init/01-create-test-database.sql`, koji se izvršava samo
+kad se volume podiže prazan — posle `docker compose down -v` dobiješ je nazad
+sam od sebe.
+
 ## Migracije
 
 `synchronize` je isključen — šemu menjaju isključivo migracije. TypeORM CLI ne
@@ -62,7 +69,13 @@ npm run migration:generate -- src/database/migrations/NazivMigracije
 npm run migration:run       # primeni
 npm run migration:revert    # vrati poslednju
 npm run migration:show      # šta je primenjeno
+
+npm run migration:run:test  # isto, ali nad nextora_test
 ```
+
+Nova migracija ide na obe baze: `npm run migration:run` za razvojnu, pa
+`npm run migration:run:test` za test. Ako se druga zaboravi, e2e testovi padaju
+na šemi koja je ostala korak iza.
 
 ## Struktura
 
@@ -86,4 +99,5 @@ src/
 | `npm run build` | kompajlira u `dist/` |
 | `npm run lint` | oxlint |
 | `npm test` | unit testovi (vitest) |
-| `npm run test:e2e` | e2e testovi — traže pokrenutu bazu |
+| `npm run test:e2e` | e2e testovi — traže pokrenutu bazu, rade nad `nextora_test` |
+| `npm run migration:run:test` | primeni migracije na `nextora_test` |
