@@ -5,7 +5,7 @@ import type { TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import { PasswordResetMail } from '../src/auth/password-reset.mailer.js';
+import { PasswordResetMail } from '../src/modules/auth/password-reset.mailer.js';
 import type { Env } from '../src/config/env.js';
 import {
   address,
@@ -76,7 +76,10 @@ describe('Auth (e2e)', () => {
       .sort();
 
     expect(tables).toEqual([
+      'education',
       'email_tokens',
+      'licenses',
+      'profile_languages',
       'profiles',
       'sessions',
       'users',

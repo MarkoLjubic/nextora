@@ -42,15 +42,6 @@ export class ProfileEntity {
   @Column({ type: 'text', name: 'summary', default: '' })
   summary: string;
 
-  @Column({ type: 'text', name: 'languages', default: '' })
-  languages: string;
-
-  @Column({ type: 'text', name: 'school', default: '' })
-  school: string;
-
-  @Column({ type: 'text', name: 'degree', default: '' })
-  degree: string;
-
   /** Short labels the generator matches against a posting, in the order shown. */
   @Column({ type: 'text', name: 'skills', array: true, default: () => "'{}'" })
   skills: string[];

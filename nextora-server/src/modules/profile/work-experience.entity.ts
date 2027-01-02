@@ -4,7 +4,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
-  PrimaryGeneratedColumn,
+  PrimaryColumn,
 } from 'typeorm';
 import { ProfileEntity } from './profile.entity.js';
 
@@ -27,7 +27,7 @@ import { ProfileEntity } from './profile.entity.js';
   unique: true,
 })
 export class WorkExperienceEntity {
-  @PrimaryGeneratedColumn('uuid', { name: 'id' })
+  @PrimaryColumn({ type: 'uuid', name: 'id', default: () => 'uuidv7()' })
   id: string;
 
   @Column({ type: 'uuid', name: 'profile_id' })

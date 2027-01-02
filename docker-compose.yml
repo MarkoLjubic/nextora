@@ -4,7 +4,7 @@
 #   docker compose down -v    briše i podatke
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     container_name: nextora-postgres
     restart: unless-stopped
     environment:
@@ -15,7 +15,10 @@ services:
     ports:
       - '5433:5432'
     volumes:
-      - nextora-pgdata:/var/lib/postgresql/data
+      # Od 18+ image drzi podatke u poddirektorijumu po major verziji, pa mount
+      # ide na /var/lib/postgresql a ne na .../data. Sa starom putanjom kontejner
+      # odbija da startuje i prijavi 'unused mount/volume'.
+      - nextora-pgdata:/var/lib/postgresql
       # Pravi nextora_test bazu pri prvom podizanju praznog volume-a. E2e
       # testovi truncate-uju tabele, pa idu u svoju bazu a ne u razvojnu.
       - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro

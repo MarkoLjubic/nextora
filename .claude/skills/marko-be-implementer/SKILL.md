@@ -31,6 +31,12 @@ The plan says which files a step touches, and these two rules are why:
 2. **One folder per module, under `src/modules/<module>/`** — controller, service, repository,
    schemas, entities, types. `src/config/` and `src/database/` are infrastructure and stay where
    they are, as do `app.module.ts`, `main.ts` and `configure-app.ts`.
+3. **Every primary key is `@PrimaryColumn({ type: 'uuid', name: 'id', default: () => 'uuidv7()' })`.**
+   Not `@PrimaryGeneratedColumn('uuid')` — that writes `gen_random_uuid()` into the migration
+   `migration:generate` produces for you, and a random key scatters every insert across the B-tree.
+   Read the generated SQL and check the default says `uuidv7()` before keeping the file.
+   `sessions` and `email_tokens` are the exception and keep their `text` ids: those hold the SHA-256
+   of the cookie and of the mailed token, which is what `@nestjs/authentication` looks a row up by.
 
 `auth`, `users` and `health` still sit directly under `src/` from before the rule. Move a module
 only when the plan says to, and as its own commit with nothing else in it.
@@ -77,7 +83,10 @@ Run the full set before the last commit of the plan, whatever was run per step.
   old one, so `npm run migration:revert` then `npm run migration:run`, and say in the report that
   the table was dropped and recreated. Anyone else on that branch has to do the same.
 - `migration:generate` writes SQL that is a draft, not an answer: read every statement before
-  keeping it, especially drops.
+  keeping it, especially drops and any `DEFAULT` on a primary key.
+- Sorting by `id` is not sorting by age: `uuidv7()` orders only to the millisecond, so rows written
+  inside one millisecond come back in no particular order. Anything that needs creation order sorts
+  by `created_at`.
 
 ## Tests that prove something
 

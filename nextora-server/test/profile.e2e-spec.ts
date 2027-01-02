@@ -3,8 +3,14 @@ import type { TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import type { Profile, WorkExperience } from '../src/profile/profile.js';
-import type { ProfileDto } from '../src/profile/profile.schemas.js';
+import type {
+  Education,
+  License,
+  Profile,
+  ProfileLanguage,
+  WorkExperience,
+} from '../src/modules/profile/profile.js';
+import type { ProfileDto } from '../src/modules/profile/profile.schemas.js';
 import {
   address,
   bootstrapApp,
@@ -36,6 +42,51 @@ const EARLIER_JOB: WorkExperience = {
   description: 'Led the migration from jQuery to React.',
 };
 
+const A_LICENCE: License = {
+  name: 'AWS Solutions Architect',
+  issuer: 'Amazon Web Services',
+  issuedMonth: 5,
+  issuedYear: 2023,
+  expiresMonth: 5,
+  expiresYear: 2026,
+  credentialId: 'AWS-SAA-7781',
+  credentialUrl: 'aws.amazon.com/verification/7781',
+};
+
+/** No expiry and nothing to check it by, which the schema allows. */
+const A_LASTING_LICENCE: License = {
+  name: 'Scrum Master',
+  issuer: '',
+  issuedMonth: 2,
+  issuedYear: 2021,
+  expiresMonth: null,
+  expiresYear: null,
+  credentialId: '',
+  credentialUrl: '',
+};
+
+const A_NATIVE_LANGUAGE: ProfileLanguage = { name: 'Serbian', level: 'native' };
+const A_LEARNT_LANGUAGE: ProfileLanguage = { name: 'English', level: 'C1' };
+
+const A_DEGREE: Education = {
+  school: 'Faculty of Electrical Engineering, Belgrade',
+  degree: 'Software engineering',
+  fromMonth: 10,
+  fromYear: 2016,
+  toMonth: 9,
+  toYear: 2020,
+};
+
+/** Undated, which is the entry the design asks for. */
+const AN_EARLIER_DEGREE: Education = {
+  school: 'Ninth Belgrade Gymnasium',
+  degree: 'Natural sciences and mathematics',
+  fromMonth: null,
+  fromYear: null,
+  toMonth: null,
+  toYear: null,
+};
+
 const FILLED_IN: ProfileDto = {
   name: 'Marko Petrović',
   title: 'Frontend developer',
@@ -43,11 +94,11 @@ const FILLED_IN: ProfileDto = {
   city: 'Belgrade',
   linkedin: 'linkedin.com/in/markopetrovic',
   summary: 'Frontend developer with six years of experience.',
-  languages: 'Serbian (native), English (C1)',
-  school: 'Faculty of Electrical Engineering, Belgrade',
-  degree: 'Software engineering',
+  languages: [A_NATIVE_LANGUAGE, A_LEARNT_LANGUAGE],
+  education: [A_DEGREE, AN_EARLIER_DEGREE],
   skills: ['React', 'TypeScript', 'GraphQL'],
   experience: [CURRENT_JOB, EARLIER_JOB],
+  licenses: [A_LICENCE, A_LASTING_LICENCE],
 };
 
 describe('Profile (e2e)', () => {
@@ -105,15 +156,15 @@ describe('Profile (e2e)', () => {
       city: '',
       linkedin: '',
       summary: '',
-      languages: '',
-      school: '',
-      degree: '',
+      languages: [],
       skills: [],
+      education: [],
       experience: [],
+      licenses: [],
     } satisfies Profile);
   });
 
-  it('round-trips the whole document, jobs in order', async () => {
+  it('round-trips the whole document, every list in order', async () => {
     const cookie = await accountFor('round-trip');
 
     const saved = await putProfile(cookie, FILLED_IN).expect(200);
@@ -125,6 +176,65 @@ describe('Profile (e2e)', () => {
       'Teklo d.o.o.',
       'Pikselarnica',
     ]);
+    expect(body.education.map((one: Education) => one.school)).toEqual([
+      'Faculty of Electrical Engineering, Belgrade',
+      'Ninth Belgrade Gymnasium',
+    ]);
+    expect(body.languages).toEqual([A_NATIVE_LANGUAGE, A_LEARNT_LANGUAGE]);
+    expect(body.licenses.map((one: License) => one.name)).toEqual([
+      'AWS Solutions Architect',
+      'Scrum Master',
+    ]);
+  });
+
+  it('refuses a licence whose expiry precedes its issue', async () => {
+    const cookie = await accountFor('bad-licence');
+
+    const { body } = await putProfile(cookie, {
+      ...FILLED_IN,
+      licenses: [{ ...A_LICENCE, expiresMonth: 4, expiresYear: 2023 }],
+    }).expect(400);
+
+    expect(body.message).toEqual([
+      'licenses.0.expiresMonth: The expiry date is before the issue date.',
+    ]);
+  });
+
+  it('refuses a language level outside the seven, naming the field', async () => {
+    const cookie = await accountFor('bad-level');
+
+    const { body } = await putProfile(cookie, {
+      ...FILLED_IN,
+      languages: [{ name: 'English', level: 'fluent' }],
+    }).expect(400);
+
+    expect(body.message).toEqual([
+      expect.stringContaining('languages.0.level'),
+    ]);
+  });
+
+  it.each([
+    [
+      'half a start date',
+      { ...A_DEGREE, fromMonth: null },
+      'fromMonth',
+      'A start date needs both a month and a year.',
+    ],
+    [
+      'an end before the start',
+      { ...A_DEGREE, toMonth: 9, toYear: 2015 },
+      'toMonth',
+      'The end date is before the start date.',
+    ],
+  ])('refuses a school with %s', async (_case, one, field, expected) => {
+    const cookie = await accountFor(`bad-school-${_case.replace(/ /g, '-')}`);
+
+    const { body } = await putProfile(cookie, {
+      ...FILLED_IN,
+      education: [one],
+    }).expect(400);
+
+    expect(body.message).toEqual([`education.0.${field}: ${expected}`]);
   });
 
   it('drops the jobs a later save leaves out', async () => {

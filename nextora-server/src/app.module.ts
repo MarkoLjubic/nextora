@@ -10,12 +10,12 @@ import {
   ThrottlerModule,
 } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { accountEmail } from './auth/account-email.js';
-import { AuthModule } from './auth/auth.module.js';
+import { accountEmail } from './modules/auth/account-email.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { envSchema, type Env } from './config/env.js';
 import { buildDataSourceOptions } from './database/data-source-options.js';
-import { HealthModule } from './health/health.module.js';
-import { ProfileModule } from './profile/profile.module.js';
+import { HealthModule } from './modules/health/health.module.js';
+import { ProfileModule } from './modules/profile/profile.module.js';
 
 @Module({
   imports: [

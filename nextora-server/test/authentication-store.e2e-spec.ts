@@ -5,8 +5,8 @@ import { DataSource } from 'typeorm';
 import {
   EmailTokenEntity,
   SessionEntity,
-} from '../src/auth/authentication.entity.js';
-import { TypeOrmAuthenticationStore } from '../src/auth/typeorm-authentication.store.js';
+} from '../src/modules/auth/authentication.entity.js';
+import { TypeOrmAuthenticationStore } from '../src/modules/auth/typeorm-authentication.store.js';
 import { envSchema } from '../src/config/env.js';
 import { buildDataSourceOptions } from '../src/database/data-source-options.js';
 

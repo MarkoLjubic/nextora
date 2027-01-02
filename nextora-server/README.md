@@ -35,7 +35,7 @@ direktno da se koristi kao readiness probe.
 
 ## Baza
 
-Postgres 17 iz `docker-compose.yml` u root-u projekta. Na hostu je mapiran na
+Postgres 18 iz `docker-compose.yml` u root-u projekta. Na hostu je mapiran na
 **5433**, jer je 5432 zauzet drugim projektom.
 
 ```bash
