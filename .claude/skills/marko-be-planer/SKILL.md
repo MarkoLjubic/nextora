@@ -50,6 +50,12 @@ Then settle these, asking the user only what the repo cannot answer:
 - **Does the schema change?** Then the plan needs a migration step of its own, and the entity and
   the migration have to agree — `npm run migration:generate` reporting *"No changes in database
   schema were found"* is the check for that.
+- **Does it add a table?** Its primary key is a `uuid` defaulting to `uuidv7()`, declared
+  `@PrimaryColumn({ type: 'uuid', name: 'id', default: () => 'uuidv7()' })`. Never
+  `@PrimaryGeneratedColumn('uuid')`: that writes `gen_random_uuid()` into the generated migration,
+  which is random, and random keys scatter every insert across the B-tree. Never an
+  auto-incrementing integer either — the key is what the client sees. Say in the plan which column
+  anything needing creation order sorts by, because v7 orders only to the millisecond.
 - **Does a new route accept or answer a body carrying `email`?** Then it needs
   `@SkipThrottle({ account: true })`. The `account` throttler in `app.module.ts` skips a request
   only when its body names no email, so it silently applies to every other route: the profile save
@@ -103,6 +109,10 @@ Step rules:
   run on Vitest, so mocks are `vi.fn()`.
 - `synchronize` is off: the schema changes through migrations only, and the CLI loads entities
   without decorator metadata, so every column states its `type` and its `name`.
+- `uuidv7()` is built into Postgres 18, which `docker-compose.yml` pins. A plan that assumes an
+  older Postgres has no such function. `sessions` and `email_tokens` keep `text` ids and are not
+  candidates for the rule: those are the SHA-256 of the cookie and of the mailed token, and
+  `@nestjs/authentication` finds a row *by* that hash.
 - Error messages the API returns are English, like every other word that lands in a file —
   including the ones the end user reads. Serbian is for the conversation about the work.
 - The e2e specs share one database and one harness, `test/support.ts`. A new spec uses it rather
