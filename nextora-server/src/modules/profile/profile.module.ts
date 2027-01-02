@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersModule } from '../users/users.module.js';
 import { EducationEntity } from './education.entity.js';
+import { LicenseEntity } from './license.entity.js';
 import { ProfileLanguageEntity } from './profile-language.entity.js';
 import { ProfileController } from './profile.controller.js';
 import { ProfileEntity } from './profile.entity.js';
@@ -16,6 +17,7 @@ import { WorkExperienceEntity } from './work-experience.entity.js';
       WorkExperienceEntity,
       EducationEntity,
       ProfileLanguageEntity,
+      LicenseEntity,
     ]),
     UsersModule,
   ],

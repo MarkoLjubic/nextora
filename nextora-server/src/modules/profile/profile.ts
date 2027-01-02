@@ -50,6 +50,23 @@ export interface ProfileLanguage {
 }
 
 /**
+ * One licence or certification. An absent expiry is a licence that does not
+ * expire, rather than one whose end date was left out — which is why there is
+ * no flag beside it, as there is on a job.
+ */
+export interface License {
+  name: string;
+  issuer: string;
+  issuedMonth: number;
+  issuedYear: number;
+  expiresMonth: number | null;
+  expiresYear: number | null;
+  /** What a reader checks the claim by; either may be empty. */
+  credentialId: string;
+  credentialUrl: string;
+}
+
+/**
  * Everything the profile screen edits, as one document: the screen has a single
  * save button, and the API follows it.
  *
@@ -68,4 +85,5 @@ export interface Profile {
   skills: string[];
   education: Education[];
   experience: WorkExperience[];
+  licenses: License[];
 }

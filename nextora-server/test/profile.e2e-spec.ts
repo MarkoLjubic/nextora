@@ -5,6 +5,7 @@ import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import type {
   Education,
+  License,
   Profile,
   ProfileLanguage,
   WorkExperience,
@@ -41,6 +42,29 @@ const EARLIER_JOB: WorkExperience = {
   description: 'Led the migration from jQuery to React.',
 };
 
+const A_LICENCE: License = {
+  name: 'AWS Solutions Architect',
+  issuer: 'Amazon Web Services',
+  issuedMonth: 5,
+  issuedYear: 2023,
+  expiresMonth: 5,
+  expiresYear: 2026,
+  credentialId: 'AWS-SAA-7781',
+  credentialUrl: 'aws.amazon.com/verification/7781',
+};
+
+/** No expiry and nothing to check it by, which the schema allows. */
+const A_LASTING_LICENCE: License = {
+  name: 'Scrum Master',
+  issuer: '',
+  issuedMonth: 2,
+  issuedYear: 2021,
+  expiresMonth: null,
+  expiresYear: null,
+  credentialId: '',
+  credentialUrl: '',
+};
+
 const A_NATIVE_LANGUAGE: ProfileLanguage = { name: 'Serbian', level: 'native' };
 const A_LEARNT_LANGUAGE: ProfileLanguage = { name: 'English', level: 'C1' };
 
@@ -74,6 +98,7 @@ const FILLED_IN: ProfileDto = {
   education: [A_DEGREE, AN_EARLIER_DEGREE],
   skills: ['React', 'TypeScript', 'GraphQL'],
   experience: [CURRENT_JOB, EARLIER_JOB],
+  licenses: [A_LICENCE, A_LASTING_LICENCE],
 };
 
 describe('Profile (e2e)', () => {
@@ -135,10 +160,11 @@ describe('Profile (e2e)', () => {
       skills: [],
       education: [],
       experience: [],
+      licenses: [],
     } satisfies Profile);
   });
 
-  it('round-trips the whole document, jobs in order', async () => {
+  it('round-trips the whole document, every list in order', async () => {
     const cookie = await accountFor('round-trip');
 
     const saved = await putProfile(cookie, FILLED_IN).expect(200);
@@ -155,6 +181,23 @@ describe('Profile (e2e)', () => {
       'Ninth Belgrade Gymnasium',
     ]);
     expect(body.languages).toEqual([A_NATIVE_LANGUAGE, A_LEARNT_LANGUAGE]);
+    expect(body.licenses.map((one: License) => one.name)).toEqual([
+      'AWS Solutions Architect',
+      'Scrum Master',
+    ]);
+  });
+
+  it('refuses a licence whose expiry precedes its issue', async () => {
+    const cookie = await accountFor('bad-licence');
+
+    const { body } = await putProfile(cookie, {
+      ...FILLED_IN,
+      licenses: [{ ...A_LICENCE, expiresMonth: 4, expiresYear: 2023 }],
+    }).expect(400);
+
+    expect(body.message).toEqual([
+      'licenses.0.expiresMonth: The expiry date is before the issue date.',
+    ]);
   });
 
   it('refuses a language level outside the seven, naming the field', async () => {

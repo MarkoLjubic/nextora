@@ -155,6 +155,51 @@ const link = z
   );
 
 /**
+ * A licence or certification. `name` has a minimum and `issuer` does not: a
+ * nameless licence is not one, while the issuer is what makes a claim checkable
+ * and not every certificate names one worth typing.
+ *
+ * The issue date is required, so the only rules are about the expiry — absent,
+ * or complete and not before the issue. A job needs `isCurrent` to tell an
+ * absent end date apart from an unfinished one; a licence that never expires
+ * says so by having no expiry at all.
+ */
+export const licenseSchema = z
+  .object({
+    name: z.string().trim().min(1).max(160),
+    issuer: z.string().trim().max(160),
+    issuedMonth: month,
+    issuedYear: year,
+    expiresMonth: optionalMonth,
+    expiresYear: optionalYear,
+    credentialId: z.string().trim().max(120),
+    credentialUrl: link,
+  })
+  .superRefine(
+    ({ issuedMonth, issuedYear, expiresMonth, expiresYear }, ctx) => {
+      const fail = (path: 'expiresMonth' | 'expiresYear', message: string) =>
+        ctx.addIssue({ code: 'custom', path: [path], message });
+
+      if ((expiresMonth === null) !== (expiresYear === null)) {
+        fail(
+          expiresMonth === null ? 'expiresMonth' : 'expiresYear',
+          'An expiry date needs both a month and a year.',
+        );
+        return;
+      }
+
+      if (
+        expiresMonth !== null &&
+        expiresYear !== null &&
+        asMonths(expiresYear, expiresMonth) < asMonths(issuedYear, issuedMonth)
+      ) {
+        fail('expiresMonth', 'The expiry date is before the issue date.');
+      }
+    },
+  );
+export type LicenseDto = z.infer<typeof licenseSchema>;
+
+/**
  * The whole document the profile screen saves at once. Every field is bounded:
  * without a cap, one request could write megabytes into a row.
  *
@@ -172,5 +217,6 @@ export const profileSchema = z.object({
   skills: z.array(z.string().trim().min(1).max(60)).max(50),
   education: z.array(educationSchema).max(10),
   experience: z.array(workExperienceSchema).max(20),
+  licenses: z.array(licenseSchema).max(20),
 });
 export type ProfileDto = z.infer<typeof profileSchema>;

@@ -3,11 +3,13 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { UsersRepository } from '../users/users.repository.js';
 import { EducationEntity } from './education.entity.js';
+import { LicenseEntity } from './license.entity.js';
 import { ProfileLanguageEntity } from './profile-language.entity.js';
 import { ProfileEntity } from './profile.entity.js';
 import type {
   Education,
   LanguageLevel,
+  License,
   Profile,
   ProfileLanguage,
   WorkExperience,
@@ -29,6 +31,8 @@ export class ProfileRepository {
     private readonly education: Repository<EducationEntity>,
     @InjectRepository(ProfileLanguageEntity)
     private readonly languages: Repository<ProfileLanguageEntity>,
+    @InjectRepository(LicenseEntity)
+    private readonly licenses: Repository<LicenseEntity>,
     private readonly users: UsersRepository,
     private readonly dataSource: DataSource,
   ) {}
@@ -44,7 +48,8 @@ export class ProfileRepository {
    * yet; a CV that cites one would change that.
    */
   async save(userId: string, input: ProfileDto): Promise<void> {
-    const { name, education, experience, languages, ...profile } = input;
+    const { name, education, experience, languages, licenses, ...profile } =
+      input;
 
     await this.dataSource.transaction(async (manager) => {
       // The name lives on the user, so UsersRepository writes it — with this
@@ -87,6 +92,18 @@ export class ProfileRepository {
           })),
         );
       }
+
+      await manager.delete(LicenseEntity, { profileId: userId });
+      if (licenses.length) {
+        await manager.insert(
+          LicenseEntity,
+          licenses.map((license, position) => ({
+            ...license,
+            profileId: userId,
+            position,
+          })),
+        );
+      }
     });
   }
 
@@ -97,7 +114,7 @@ export class ProfileRepository {
       return null;
     }
 
-    const [jobs, schools, languages] = await Promise.all([
+    const [jobs, schools, languages, licenses] = await Promise.all([
       this.experience.find({
         where: { profileId: userId },
         order: { position: 'ASC' },
@@ -107,6 +124,10 @@ export class ProfileRepository {
         order: { position: 'ASC' },
       }),
       this.languages.find({
+        where: { profileId: userId },
+        order: { position: 'ASC' },
+      }),
+      this.licenses.find({
         where: { profileId: userId },
         order: { position: 'ASC' },
       }),
@@ -122,6 +143,7 @@ export class ProfileRepository {
       skills: profile.skills,
       education: schools.map(toEducation),
       experience: jobs.map(toWorkExperience),
+      licenses: licenses.map(toLicense),
     };
   }
 }
@@ -154,6 +176,26 @@ const toEducation = ({
   fromYear,
   toMonth,
   toYear,
+});
+
+const toLicense = ({
+  name,
+  issuer,
+  issuedMonth,
+  issuedYear,
+  expiresMonth,
+  expiresYear,
+  credentialId,
+  credentialUrl,
+}: LicenseEntity): License => ({
+  name,
+  issuer,
+  issuedMonth,
+  issuedYear,
+  expiresMonth,
+  expiresYear,
+  credentialId,
+  credentialUrl,
 });
 
 const toWorkExperience = ({

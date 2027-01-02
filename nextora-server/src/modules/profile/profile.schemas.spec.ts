@@ -1,9 +1,11 @@
 import {
   educationSchema,
+  licenseSchema,
   profileLanguageSchema,
   profileSchema,
   workExperienceSchema,
   type EducationDto,
+  type LicenseDto,
   type ProfileDto,
   type ProfileLanguageDto,
   type WorkExperienceDto,
@@ -31,6 +33,17 @@ const A_SCHOOL: EducationDto = {
 
 const A_LANGUAGE: ProfileLanguageDto = { name: 'Serbian', level: 'native' };
 
+const A_LICENSE: LicenseDto = {
+  name: 'AWS Solutions Architect',
+  issuer: 'Amazon Web Services',
+  issuedMonth: 5,
+  issuedYear: 2023,
+  expiresMonth: 5,
+  expiresYear: 2026,
+  credentialId: 'AWS-SAA-7781',
+  credentialUrl: 'aws.amazon.com/verification/7781',
+};
+
 const A_PROFILE: ProfileDto = {
   name: 'Marko Petrović',
   title: 'Frontend developer',
@@ -42,6 +55,7 @@ const A_PROFILE: ProfileDto = {
   skills: ['React', 'TypeScript'],
   education: [A_SCHOOL],
   experience: [A_JOB],
+  licenses: [A_LICENSE],
 };
 
 const resultFor = (job: Partial<WorkExperienceDto>) =>
@@ -258,6 +272,83 @@ describe('profileLanguageSchema', () => {
   });
 });
 
+describe('licenseSchema', () => {
+  const issueForLicense = (one: Partial<LicenseDto>) => {
+    const result = licenseSchema.safeParse({ ...A_LICENSE, ...one });
+    if (result.success) {
+      return undefined;
+    }
+
+    const [issue] = result.error.issues;
+    return { field: [...issue.path], message: issue.message };
+  };
+
+  it('accepts a licence that expires', () => {
+    expect(issueForLicense({})).toBeUndefined();
+  });
+
+  /** No expiry at all is a licence that does not expire, not a missing field. */
+  it('accepts a licence with no expiry', () => {
+    expect(
+      issueForLicense({ expiresMonth: null, expiresYear: null }),
+    ).toBeUndefined();
+  });
+
+  it('accepts an expiry in the month it was issued', () => {
+    expect(
+      issueForLicense({ expiresMonth: 5, expiresYear: 2023 }),
+    ).toBeUndefined();
+  });
+
+  it('accepts one with neither a credential id nor a URL', () => {
+    expect(
+      issueForLicense({ credentialId: '', credentialUrl: '' }),
+    ).toBeUndefined();
+  });
+
+  it('accepts an issuer left empty', () => {
+    expect(issueForLicense({ issuer: '' })).toBeUndefined();
+  });
+
+  it('refuses half an expiry, naming the missing half', () => {
+    expect(issueForLicense({ expiresYear: null })).toEqual({
+      field: ['expiresYear'],
+      message: 'An expiry date needs both a month and a year.',
+    });
+  });
+
+  it('refuses an expiry before the issue', () => {
+    expect(issueForLicense({ expiresMonth: 4, expiresYear: 2023 })).toEqual({
+      field: ['expiresMonth'],
+      message: 'The expiry date is before the issue date.',
+    });
+  });
+
+  it('refuses a licence with no name', () => {
+    expect(issueForLicense({ name: '   ' })?.field).toEqual(['name']);
+  });
+
+  it('refuses a credential URL a browser should not follow', () => {
+    expect(
+      issueForLicense({ credentialUrl: 'javascript:alert(1)' })?.field,
+    ).toEqual(['credentialUrl']);
+  });
+
+  it('reads a missing expiry as no expiry', () => {
+    const {
+      expiresMonth: _month,
+      expiresYear: _year,
+      ...withoutExpiry
+    } = A_LICENSE;
+    const result = licenseSchema.safeParse(withoutExpiry);
+
+    expect(result.success && result.data).toMatchObject({
+      expiresMonth: null,
+      expiresYear: null,
+    });
+  });
+});
+
 describe('profileSchema', () => {
   it('accepts a filled profile', () => {
     expect(profileSchema.safeParse(A_PROFILE).success).toBe(true);
@@ -276,6 +367,7 @@ describe('profileSchema', () => {
         skills: [],
         education: [],
         experience: [],
+        licenses: [],
       }).success,
     ).toBe(true);
   });
@@ -325,6 +417,9 @@ describe('profileSchema', () => {
     [{ languages: Array.from({ length: 21 }, () => A_LANGUAGE) }],
     [{ languages: [{ name: 'Klingon', level: 'fluent' }] }],
     [{ languages: [{ name: '', level: 'native' }] }],
+    [{ licenses: Array.from({ length: 21 }, () => A_LICENSE) }],
+    [{ licenses: [{ ...A_LICENSE, name: '   ' }] }],
+    [{ licenses: [{ ...A_LICENSE, credentialUrl: 'javascript:alert(1)' }] }],
   ])('refuses %o', (broken) => {
     expect(profileSchema.safeParse({ ...A_PROFILE, ...broken }).success).toBe(
       false,

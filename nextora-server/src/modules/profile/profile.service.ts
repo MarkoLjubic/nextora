@@ -19,6 +19,7 @@ const emptyProfile = (): StoredProfile => ({
   skills: [],
   education: [],
   experience: [],
+  licenses: [],
 });
 
 @Injectable()
