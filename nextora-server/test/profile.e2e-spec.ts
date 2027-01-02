@@ -6,6 +6,7 @@ import { DataSource } from 'typeorm';
 import type {
   Education,
   Profile,
+  ProfileLanguage,
   WorkExperience,
 } from '../src/modules/profile/profile.js';
 import type { ProfileDto } from '../src/modules/profile/profile.schemas.js';
@@ -40,6 +41,9 @@ const EARLIER_JOB: WorkExperience = {
   description: 'Led the migration from jQuery to React.',
 };
 
+const A_NATIVE_LANGUAGE: ProfileLanguage = { name: 'Serbian', level: 'native' };
+const A_LEARNT_LANGUAGE: ProfileLanguage = { name: 'English', level: 'C1' };
+
 const A_DEGREE: Education = {
   school: 'Faculty of Electrical Engineering, Belgrade',
   degree: 'Software engineering',
@@ -66,7 +70,7 @@ const FILLED_IN: ProfileDto = {
   city: 'Belgrade',
   linkedin: 'linkedin.com/in/markopetrovic',
   summary: 'Frontend developer with six years of experience.',
-  languages: 'Serbian (native), English (C1)',
+  languages: [A_NATIVE_LANGUAGE, A_LEARNT_LANGUAGE],
   education: [A_DEGREE, AN_EARLIER_DEGREE],
   skills: ['React', 'TypeScript', 'GraphQL'],
   experience: [CURRENT_JOB, EARLIER_JOB],
@@ -127,7 +131,7 @@ describe('Profile (e2e)', () => {
       city: '',
       linkedin: '',
       summary: '',
-      languages: '',
+      languages: [],
       skills: [],
       education: [],
       experience: [],
@@ -149,6 +153,20 @@ describe('Profile (e2e)', () => {
     expect(body.education.map((one: Education) => one.school)).toEqual([
       'Faculty of Electrical Engineering, Belgrade',
       'Ninth Belgrade Gymnasium',
+    ]);
+    expect(body.languages).toEqual([A_NATIVE_LANGUAGE, A_LEARNT_LANGUAGE]);
+  });
+
+  it('refuses a language level outside the seven, naming the field', async () => {
+    const cookie = await accountFor('bad-level');
+
+    const { body } = await putProfile(cookie, {
+      ...FILLED_IN,
+      languages: [{ name: 'English', level: 'fluent' }],
+    }).expect(400);
+
+    expect(body.message).toEqual([
+      expect.stringContaining('languages.0.level'),
     ]);
   });
 

@@ -28,6 +28,28 @@ export interface Education {
 }
 
 /**
+ * CEFR, plus 'native' for a mother tongue, which CEFR has no band for. This is
+ * the vocabulary Europass and the CV importers that read it already speak,
+ * which is the whole reason the field stopped being free text.
+ */
+export const LANGUAGE_LEVELS = [
+  'native',
+  'C2',
+  'C1',
+  'B2',
+  'B1',
+  'A2',
+  'A1',
+] as const;
+export type LanguageLevel = (typeof LANGUAGE_LEVELS)[number];
+
+/** One language the candidate speaks. */
+export interface ProfileLanguage {
+  name: string;
+  level: LanguageLevel;
+}
+
+/**
  * Everything the profile screen edits, as one document: the screen has a single
  * save button, and the API follows it.
  *
@@ -42,8 +64,7 @@ export interface Profile {
   city: string;
   linkedin: string;
   summary: string;
-  /** Free text, as the design has it: 'Serbian (native), English (C1)'. */
-  languages: string;
+  languages: ProfileLanguage[];
   skills: string[];
   education: Education[];
   experience: WorkExperience[];

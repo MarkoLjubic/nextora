@@ -1,9 +1,11 @@
 import {
   educationSchema,
+  profileLanguageSchema,
   profileSchema,
   workExperienceSchema,
   type EducationDto,
   type ProfileDto,
+  type ProfileLanguageDto,
   type WorkExperienceDto,
 } from './profile.schemas.js';
 
@@ -27,6 +29,8 @@ const A_SCHOOL: EducationDto = {
   toYear: null,
 };
 
+const A_LANGUAGE: ProfileLanguageDto = { name: 'Serbian', level: 'native' };
+
 const A_PROFILE: ProfileDto = {
   name: 'Marko Petrović',
   title: 'Frontend developer',
@@ -34,7 +38,7 @@ const A_PROFILE: ProfileDto = {
   city: 'Belgrade',
   linkedin: 'linkedin.com/in/markopetrovic',
   summary: 'Frontend developer with six years of experience.',
-  languages: 'Serbian (native), English (C1)',
+  languages: [A_LANGUAGE, { name: 'English', level: 'C1' }],
   skills: ['React', 'TypeScript'],
   education: [A_SCHOOL],
   experience: [A_JOB],
@@ -218,6 +222,42 @@ describe('educationSchema', () => {
   });
 });
 
+describe('profileLanguageSchema', () => {
+  it.each([['native'], ['C2'], ['C1'], ['B2'], ['B1'], ['A2'], ['A1']])(
+    'accepts %s as a level',
+    (level) => {
+      expect(
+        profileLanguageSchema.safeParse({ name: 'English', level }).success,
+      ).toBe(true);
+    },
+  );
+
+  it.each([['fluent'], ['c1'], ['D1'], ['']])(
+    'refuses %s as a level, naming the field',
+    (level) => {
+      const result = profileLanguageSchema.safeParse({
+        name: 'English',
+        level,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.success || [...result.error.issues[0].path]).toEqual([
+        'level',
+      ]);
+    },
+  );
+
+  it('trims the name and refuses an empty one', () => {
+    expect(
+      profileLanguageSchema.parse({ name: '  Serbian  ', level: 'native' })
+        .name,
+    ).toBe('Serbian');
+    expect(
+      profileLanguageSchema.safeParse({ name: '   ', level: 'native' }).success,
+    ).toBe(false);
+  });
+});
+
 describe('profileSchema', () => {
   it('accepts a filled profile', () => {
     expect(profileSchema.safeParse(A_PROFILE).success).toBe(true);
@@ -232,10 +272,9 @@ describe('profileSchema', () => {
         city: '',
         linkedin: '',
         summary: '',
-        languages: '',
-        school: '',
-        degree: '',
+        languages: [],
         skills: [],
+        education: [],
         experience: [],
       }).success,
     ).toBe(true);
@@ -247,14 +286,14 @@ describe('profileSchema', () => {
       name: '  Marko Petrović  ',
       skills: [' React '],
       summary: '  Six years of experience.\n',
-      languages: '  Serbian (native)  ',
+      languages: [{ name: '  Serbian  ', level: 'native' }],
       experience: [{ ...A_JOB, description: '  Built a dashboard.  ' }],
     });
 
     expect(parsed.name).toBe('Marko Petrović');
     expect(parsed.skills).toEqual(['React']);
     expect(parsed.summary).toBe('Six years of experience.');
-    expect(parsed.languages).toBe('Serbian (native)');
+    expect(parsed.languages[0].name).toBe('Serbian');
     expect(parsed.experience[0].description).toBe('Built a dashboard.');
   });
 
@@ -282,6 +321,10 @@ describe('profileSchema', () => {
     [{ skills: [''] }],
     [{ summary: 'x'.repeat(2001) }],
     [{ experience: Array.from({ length: 21 }, () => A_JOB) }],
+    [{ education: Array.from({ length: 11 }, () => A_SCHOOL) }],
+    [{ languages: Array.from({ length: 21 }, () => A_LANGUAGE) }],
+    [{ languages: [{ name: 'Klingon', level: 'fluent' }] }],
+    [{ languages: [{ name: '', level: 'native' }] }],
   ])('refuses %o', (broken) => {
     expect(profileSchema.safeParse({ ...A_PROFILE, ...broken }).success).toBe(
       false,

@@ -78,6 +78,7 @@ describe('Auth (e2e)', () => {
     expect(tables).toEqual([
       'education',
       'email_tokens',
+      'profile_languages',
       'profiles',
       'sessions',
       'users',

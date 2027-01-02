@@ -3,8 +3,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { UsersRepository } from '../users/users.repository.js';
 import { EducationEntity } from './education.entity.js';
+import { ProfileLanguageEntity } from './profile-language.entity.js';
 import { ProfileEntity } from './profile.entity.js';
-import type { Education, Profile, WorkExperience } from './profile.js';
+import type {
+  Education,
+  LanguageLevel,
+  Profile,
+  ProfileLanguage,
+  WorkExperience,
+} from './profile.js';
 import type { ProfileDto } from './profile.schemas.js';
 import { WorkExperienceEntity } from './work-experience.entity.js';
 
@@ -20,22 +27,24 @@ export class ProfileRepository {
     private readonly experience: Repository<WorkExperienceEntity>,
     @InjectRepository(EducationEntity)
     private readonly education: Repository<EducationEntity>,
+    @InjectRepository(ProfileLanguageEntity)
+    private readonly languages: Repository<ProfileLanguageEntity>,
     private readonly users: UsersRepository,
     private readonly dataSource: DataSource,
   ) {}
 
   /**
    * Replaces the whole document, which is what the screen's single save button
-   * means. One transaction covers the profile row, the jobs and the user's
-   * name: a failure between them would otherwise leave the name saved and the
-   * rest of the profile not, or clear the jobs without writing the new ones.
+   * means. One transaction covers the profile row, every list on it and the
+   * user's name: a failure between them would otherwise leave the name saved
+   * and the rest of the profile not, or clear a list without writing it back.
    *
    * The list rows are deleted and re-inserted rather than matched up, so each
    * save gives them fresh ids. Nothing outside refers to a single job or school
    * yet; a CV that cites one would change that.
    */
   async save(userId: string, input: ProfileDto): Promise<void> {
-    const { name, education, experience, ...profile } = input;
+    const { name, education, experience, languages, ...profile } = input;
 
     await this.dataSource.transaction(async (manager) => {
       // The name lives on the user, so UsersRepository writes it — with this
@@ -66,6 +75,18 @@ export class ProfileRepository {
           })),
         );
       }
+
+      await manager.delete(ProfileLanguageEntity, { profileId: userId });
+      if (languages.length) {
+        await manager.insert(
+          ProfileLanguageEntity,
+          languages.map((language, position) => ({
+            ...language,
+            profileId: userId,
+            position,
+          })),
+        );
+      }
     });
   }
 
@@ -76,12 +97,16 @@ export class ProfileRepository {
       return null;
     }
 
-    const [jobs, schools] = await Promise.all([
+    const [jobs, schools, languages] = await Promise.all([
       this.experience.find({
         where: { profileId: userId },
         order: { position: 'ASC' },
       }),
       this.education.find({
+        where: { profileId: userId },
+        order: { position: 'ASC' },
+      }),
+      this.languages.find({
         where: { profileId: userId },
         order: { position: 'ASC' },
       }),
@@ -93,13 +118,27 @@ export class ProfileRepository {
       city: profile.city,
       linkedin: profile.linkedin,
       summary: profile.summary,
-      languages: profile.languages,
+      languages: languages.map(toProfileLanguage),
       skills: profile.skills,
       education: schools.map(toEducation),
       experience: jobs.map(toWorkExperience),
     };
   }
 }
+
+/**
+ * The column is text, so the level widens to `string` on the way out. Every row
+ * was written through `profileLanguageSchema`, which admits only the seven
+ * values, so the cast restores what the write already guaranteed rather than
+ * asserting something new.
+ */
+const toProfileLanguage = ({
+  name,
+  level,
+}: ProfileLanguageEntity): ProfileLanguage => ({
+  name,
+  level: level as LanguageLevel,
+});
 
 const toEducation = ({
   school,

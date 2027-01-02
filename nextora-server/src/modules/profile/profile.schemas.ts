@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LANGUAGE_LEVELS } from './profile.js';
 
 /**
  * Years are a fixed range rather than "not in the future": the schema is built
@@ -126,6 +127,18 @@ export const educationSchema = z
 export type EducationDto = z.infer<typeof educationSchema>;
 
 /**
+ * A language and how well it is spoken. The level is checked here rather than
+ * by a column constraint, which is why `profile_languages.level` is plain text:
+ * a rejected value answers 400 naming the field, where the driver would raise a
+ * 500 saying only that a constraint failed.
+ */
+export const profileLanguageSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  level: z.enum(LANGUAGE_LEVELS),
+});
+export type ProfileLanguageDto = z.infer<typeof profileLanguageSchema>;
+
+/**
  * Kept as it was typed, so 'linkedin.com/in/marko' stays a bare address — but
  * the profile screen renders this as a link, and a value carrying a scheme of
  * its own must be one a browser may follow: `javascript:` in an href runs when
@@ -155,7 +168,7 @@ export const profileSchema = z.object({
   city: z.string().trim().max(80),
   linkedin: link,
   summary: z.string().trim().max(2000),
-  languages: z.string().trim().max(500),
+  languages: z.array(profileLanguageSchema).max(20),
   skills: z.array(z.string().trim().min(1).max(60)).max(50),
   education: z.array(educationSchema).max(10),
   experience: z.array(workExperienceSchema).max(20),

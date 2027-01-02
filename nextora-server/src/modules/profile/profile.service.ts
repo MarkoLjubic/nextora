@@ -15,7 +15,7 @@ const emptyProfile = (): StoredProfile => ({
   city: '',
   linkedin: '',
   summary: '',
-  languages: '',
+  languages: [],
   skills: [],
   education: [],
   experience: [],
