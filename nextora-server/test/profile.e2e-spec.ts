@@ -4,6 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
 import type {
+  Education,
   Profile,
   WorkExperience,
 } from '../src/modules/profile/profile.js';
@@ -39,6 +40,25 @@ const EARLIER_JOB: WorkExperience = {
   description: 'Led the migration from jQuery to React.',
 };
 
+const A_DEGREE: Education = {
+  school: 'Faculty of Electrical Engineering, Belgrade',
+  degree: 'Software engineering',
+  fromMonth: 10,
+  fromYear: 2016,
+  toMonth: 9,
+  toYear: 2020,
+};
+
+/** Undated, which is the entry the design asks for. */
+const AN_EARLIER_DEGREE: Education = {
+  school: 'Ninth Belgrade Gymnasium',
+  degree: 'Natural sciences and mathematics',
+  fromMonth: null,
+  fromYear: null,
+  toMonth: null,
+  toYear: null,
+};
+
 const FILLED_IN: ProfileDto = {
   name: 'Marko Petrović',
   title: 'Frontend developer',
@@ -47,8 +67,7 @@ const FILLED_IN: ProfileDto = {
   linkedin: 'linkedin.com/in/markopetrovic',
   summary: 'Frontend developer with six years of experience.',
   languages: 'Serbian (native), English (C1)',
-  school: 'Faculty of Electrical Engineering, Belgrade',
-  degree: 'Software engineering',
+  education: [A_DEGREE, AN_EARLIER_DEGREE],
   skills: ['React', 'TypeScript', 'GraphQL'],
   experience: [CURRENT_JOB, EARLIER_JOB],
 };
@@ -109,9 +128,8 @@ describe('Profile (e2e)', () => {
       linkedin: '',
       summary: '',
       languages: '',
-      school: '',
-      degree: '',
       skills: [],
+      education: [],
       experience: [],
     } satisfies Profile);
   });
@@ -128,6 +146,34 @@ describe('Profile (e2e)', () => {
       'Teklo d.o.o.',
       'Pikselarnica',
     ]);
+    expect(body.education.map((one: Education) => one.school)).toEqual([
+      'Faculty of Electrical Engineering, Belgrade',
+      'Ninth Belgrade Gymnasium',
+    ]);
+  });
+
+  it.each([
+    [
+      'half a start date',
+      { ...A_DEGREE, fromMonth: null },
+      'fromMonth',
+      'A start date needs both a month and a year.',
+    ],
+    [
+      'an end before the start',
+      { ...A_DEGREE, toMonth: 9, toYear: 2015 },
+      'toMonth',
+      'The end date is before the start date.',
+    ],
+  ])('refuses a school with %s', async (_case, one, field, expected) => {
+    const cookie = await accountFor(`bad-school-${_case.replace(/ /g, '-')}`);
+
+    const { body } = await putProfile(cookie, {
+      ...FILLED_IN,
+      education: [one],
+    }).expect(400);
+
+    expect(body.message).toEqual([`education.0.${field}: ${expected}`]);
   });
 
   it('drops the jobs a later save leaves out', async () => {

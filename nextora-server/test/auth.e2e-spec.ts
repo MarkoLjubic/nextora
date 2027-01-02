@@ -76,6 +76,7 @@ describe('Auth (e2e)', () => {
       .sort();
 
     expect(tables).toEqual([
+      'education',
       'email_tokens',
       'profiles',
       'sessions',

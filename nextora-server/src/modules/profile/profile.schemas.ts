@@ -12,12 +12,14 @@ const month = z.int().min(1).max(12);
 const year = z.int().min(EARLIEST_YEAR).max(LATEST_YEAR);
 
 /**
- * An end date is stored as null, and a client that leaves the key out means the
- * same thing as one that sends null: an empty date field in a form is usually
- * dropped by `JSON.stringify` rather than serialised.
+ * A date that may be absent is stored as null, and a client that leaves the key
+ * out means the same thing as one that sends null: an empty date field in a
+ * form is usually dropped by `JSON.stringify` rather than serialised.
+ *
+ * A job's end is optional; on a school both ends are.
  */
-const endMonth = month.nullish().transform((value) => value ?? null);
-const endYear = year.nullish().transform((value) => value ?? null);
+const optionalMonth = month.nullish().transform((value) => value ?? null);
+const optionalYear = year.nullish().transform((value) => value ?? null);
 
 /** A month and a year as one number, so two dates compare in one step. */
 const asMonths = (y: number, m: number) => y * 12 + m;
@@ -28,8 +30,8 @@ export const workExperienceSchema = z
     company: z.string().trim().min(1).max(120),
     fromMonth: month,
     fromYear: year,
-    toMonth: endMonth,
-    toYear: endYear,
+    toMonth: optionalMonth,
+    toYear: optionalYear,
     isCurrent: z.boolean(),
     description: z.string().trim().max(2000),
   })
@@ -73,6 +75,57 @@ export const workExperienceSchema = z
 export type WorkExperienceDto = z.infer<typeof workExperienceSchema>;
 
 /**
+ * A school. Neither `school` nor `degree` has a minimum: the screen saves back
+ * the document it read, and the column these rows were carried over from let
+ * either half be empty, so requiring one here would answer 400 to a client that
+ * changed nothing.
+ *
+ * Both dates are optional, so the rules are about halves rather than about
+ * presence: a date is either absent or complete, and an end that is present may
+ * not precede a start that is too.
+ */
+export const educationSchema = z
+  .object({
+    school: z.string().trim().max(160),
+    degree: z.string().trim().max(160),
+    fromMonth: optionalMonth,
+    fromYear: optionalYear,
+    toMonth: optionalMonth,
+    toYear: optionalYear,
+  })
+  .superRefine(({ fromMonth, fromYear, toMonth, toYear }, ctx) => {
+    const fail = (
+      path: 'fromMonth' | 'fromYear' | 'toMonth' | 'toYear',
+      message: string,
+    ) => ctx.addIssue({ code: 'custom', path: [path], message });
+
+    if ((fromMonth === null) !== (fromYear === null)) {
+      fail(
+        fromMonth === null ? 'fromMonth' : 'fromYear',
+        'A start date needs both a month and a year.',
+      );
+    }
+
+    if ((toMonth === null) !== (toYear === null)) {
+      fail(
+        toMonth === null ? 'toMonth' : 'toYear',
+        'An end date needs both a month and a year.',
+      );
+    }
+
+    if (
+      fromMonth !== null &&
+      fromYear !== null &&
+      toMonth !== null &&
+      toYear !== null &&
+      asMonths(toYear, toMonth) < asMonths(fromYear, fromMonth)
+    ) {
+      fail('toMonth', 'The end date is before the start date.');
+    }
+  });
+export type EducationDto = z.infer<typeof educationSchema>;
+
+/**
  * Kept as it was typed, so 'linkedin.com/in/marko' stays a bare address — but
  * the profile screen renders this as a link, and a value carrying a scheme of
  * its own must be one a browser may follow: `javascript:` in an href runs when
@@ -103,9 +156,8 @@ export const profileSchema = z.object({
   linkedin: link,
   summary: z.string().trim().max(2000),
   languages: z.string().trim().max(500),
-  school: z.string().trim().max(160),
-  degree: z.string().trim().max(160),
   skills: z.array(z.string().trim().min(1).max(60)).max(50),
+  education: z.array(educationSchema).max(10),
   experience: z.array(workExperienceSchema).max(20),
 });
 export type ProfileDto = z.infer<typeof profileSchema>;

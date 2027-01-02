@@ -1,6 +1,8 @@
 import {
+  educationSchema,
   profileSchema,
   workExperienceSchema,
+  type EducationDto,
   type ProfileDto,
   type WorkExperienceDto,
 } from './profile.schemas.js';
@@ -16,6 +18,15 @@ const A_JOB: WorkExperienceDto = {
   description: 'Built a dashboard used by 15,000 people.',
 };
 
+const A_SCHOOL: EducationDto = {
+  school: 'Faculty of Electrical Engineering, Belgrade',
+  degree: 'Software engineering',
+  fromMonth: null,
+  fromYear: null,
+  toMonth: null,
+  toYear: null,
+};
+
 const A_PROFILE: ProfileDto = {
   name: 'Marko Petrović',
   title: 'Frontend developer',
@@ -24,9 +35,8 @@ const A_PROFILE: ProfileDto = {
   linkedin: 'linkedin.com/in/markopetrovic',
   summary: 'Frontend developer with six years of experience.',
   languages: 'Serbian (native), English (C1)',
-  school: 'Faculty of Electrical Engineering, Belgrade',
-  degree: 'Software engineering',
   skills: ['React', 'TypeScript'],
+  education: [A_SCHOOL],
   experience: [A_JOB],
 };
 
@@ -118,6 +128,93 @@ describe('workExperienceSchema', () => {
     [{ fromYear: 1800 }],
   ])('refuses %o', (broken) => {
     expect(reasonFor(broken)).toBeDefined();
+  });
+});
+
+describe('educationSchema', () => {
+  const resultForSchool = (one: Partial<EducationDto>) =>
+    educationSchema.safeParse({ ...A_SCHOOL, ...one });
+
+  const issueForSchool = (one: Partial<EducationDto>) => {
+    const result = resultForSchool(one);
+    if (result.success) {
+      return undefined;
+    }
+
+    const [issue] = result.error.issues;
+    return { field: [...issue.path], message: issue.message };
+  };
+
+  it('accepts an entry with no dates at all, as the design has it', () => {
+    expect(resultForSchool({}).success).toBe(true);
+  });
+
+  it('accepts an entry dated at both ends', () => {
+    const dated = { fromMonth: 10, fromYear: 2016, toMonth: 9, toYear: 2020 };
+    expect(resultForSchool(dated).success).toBe(true);
+  });
+
+  it('accepts a start with no end, for a school still being attended', () => {
+    expect(resultForSchool({ fromMonth: 10, fromYear: 2016 }).success).toBe(
+      true,
+    );
+  });
+
+  /**
+   * Both halves empty is how the row the old `school`/`degree` columns were
+   * carried over from could look, and the screen saves back what it read.
+   */
+  it('accepts an entry with neither a school nor a degree', () => {
+    expect(resultForSchool({ school: '', degree: '' }).success).toBe(true);
+  });
+
+  it('refuses half a start date, naming the missing half', () => {
+    expect(issueForSchool({ fromMonth: null, fromYear: 2016 })).toEqual({
+      field: ['fromMonth'],
+      message: 'A start date needs both a month and a year.',
+    });
+  });
+
+  it('refuses half an end date, naming the missing half', () => {
+    expect(
+      issueForSchool({
+        fromMonth: 10,
+        fromYear: 2016,
+        toMonth: 9,
+        toYear: null,
+      }),
+    ).toEqual({
+      field: ['toYear'],
+      message: 'An end date needs both a month and a year.',
+    });
+  });
+
+  it('refuses an end before the start', () => {
+    expect(
+      issueForSchool({
+        fromMonth: 10,
+        fromYear: 2016,
+        toMonth: 9,
+        toYear: 2015,
+      }),
+    ).toEqual({
+      field: ['toMonth'],
+      message: 'The end date is before the start date.',
+    });
+  });
+
+  it('reads a missing date as no date', () => {
+    const result = educationSchema.safeParse({
+      school: 'Ninth Belgrade Gymnasium',
+      degree: 'Natural sciences and mathematics',
+    });
+
+    expect(result.success && result.data).toMatchObject({
+      fromMonth: null,
+      fromYear: null,
+      toMonth: null,
+      toYear: null,
+    });
   });
 });
 

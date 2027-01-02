@@ -13,6 +13,21 @@ export interface WorkExperience {
 }
 
 /**
+ * One school the candidate attended. Every date is optional and is stored as
+ * two halves: the design asks for an undated entry, so a school with four nulls
+ * is the ordinary case rather than a half-filled one.
+ */
+export interface Education {
+  school: string;
+  degree: string;
+  /** 1-12, or null alongside its year. */
+  fromMonth: number | null;
+  fromYear: number | null;
+  toMonth: number | null;
+  toYear: number | null;
+}
+
+/**
  * Everything the profile screen edits, as one document: the screen has a single
  * save button, and the API follows it.
  *
@@ -29,8 +44,7 @@ export interface Profile {
   summary: string;
   /** Free text, as the design has it: 'Serbian (native), English (C1)'. */
   languages: string;
-  school: string;
-  degree: string;
   skills: string[];
+  education: Education[];
   experience: WorkExperience[];
 }
