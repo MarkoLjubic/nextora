@@ -103,8 +103,8 @@ Step rules:
   run on Vitest, so mocks are `vi.fn()`.
 - `synchronize` is off: the schema changes through migrations only, and the CLI loads entities
   without decorator metadata, so every column states its `type` and its `name`.
-- Error messages the API returns are English. Serbian is only for what an end user reads in the
-  client UI.
+- Error messages the API returns are English, like every other word that lands in a file —
+  including the ones the end user reads. Serbian is for the conversation about the work.
 - The e2e specs share one database and one harness, `test/support.ts`. A new spec uses it rather
   than copying the bootstrap, the cookie helper and the throttler reset.
 

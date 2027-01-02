@@ -1,0 +1,16 @@
+/* The month gets the wider share, as the design has it: a month name is longer
+ * than a year. */
+.pair {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.pair > *:first-child {
+  flex: 1.4;
+  min-width: 0;
+}
+
+.pair > *:last-child {
+  flex: 1;
+  min-width: 0;
+}

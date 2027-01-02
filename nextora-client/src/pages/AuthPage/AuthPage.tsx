@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthLayout } from '../../components/feature/auth/AuthLayout'
 import { Notice } from '../../components/ui/Notice'
+import { RadioGroupField } from '../../components/ui/RadioGroupField'
 import { useAuth } from '../../contexts/AuthProvider'
 import { SignInForm } from './components/SignInForm'
 import { SignUpForm } from './components/SignUpForm'
@@ -60,26 +61,15 @@ export function AuthPage() {
 
   return (
     <AuthLayout>
-      <div className="seg">
-        <label className="seg-opt">
-          <input
-            type="radio"
-            name="authtab"
-            checked={mode === 'sign-in'}
-            onChange={() => navigate('/login')}
-          />
-          <span>Sign in</span>
-        </label>
-        <label className="seg-opt">
-          <input
-            type="radio"
-            name="authtab"
-            checked={mode === 'sign-up'}
-            onChange={() => navigate('/register')}
-          />
-          <span>Sign up</span>
-        </label>
-      </div>
+      <RadioGroupField
+        label="Sign in or create an account"
+        value={mode}
+        onChange={(next) => navigate(next === 'sign-up' ? '/register' : '/login')}
+        options={[
+          { value: 'sign-in', label: 'Sign in' },
+          { value: 'sign-up', label: 'Sign up' },
+        ]}
+      />
 
       <div>
         <h2>{copy.title}</h2>

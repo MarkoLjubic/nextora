@@ -20,8 +20,10 @@ Conversations with the user happen in Serbian; that never changes what goes into
 
 ## Conventions
 
-- Both packages are ESM. Relative imports end in `.js` (`./user.entity.js`), there is no
-  `__dirname` (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`.
+- Both packages are ESM, and both run tests on Vitest, so mocks are `vi.fn()`. In
+  `nextora-server` relative imports end in `.js` (`./user.entity.js`) and there is no `__dirname`
+  (use `import.meta.dirname`); `nextora-client` resolves through the bundler, so its relative
+  imports carry no suffix.
 - Formatting comes from each package's `.prettierrc` — single quotes, trailing commas. New files
   should be prettier-clean; don't reformat files a change doesn't otherwise touch.
 - Lint, type-check and test **one package at a time**, from that package's directory.

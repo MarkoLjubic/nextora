@@ -1,2 +1,11 @@
-/* TextField takes its whole appearance from the design system's .field and
- * .input classes. This file is where its own rules go when it grows any. */
+/* The design system has no read-only state, and the account's own email address
+ * is the first field that needs one. The hover rule is overridden too: a border
+ * that lights up under the pointer reads as an invitation to type. */
+.readOnly {
+  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  cursor: default;
+}
+
+.readOnly:hover {
+  border-color: var(--color-divider);
+}

@@ -1,0 +1,3 @@
+/* TextArea takes its whole appearance from the design system: `textarea.input`
+ * sets the height it starts at and lets the owner drag it taller. This file is
+ * where its own rules go when it grows any. */
