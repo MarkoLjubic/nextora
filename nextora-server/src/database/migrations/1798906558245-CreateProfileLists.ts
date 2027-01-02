@@ -5,13 +5,13 @@ export class CreateProfileLists1798906558245 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `CREATE TABLE "education" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "profile_id" uuid NOT NULL, "position" integer NOT NULL, "school" text NOT NULL DEFAULT '', "degree" text NOT NULL DEFAULT '', "from_month" integer, "from_year" integer, "to_month" integer, "to_year" integer, CONSTRAINT "PK_bf3d38701b3030a8ad634d43bd6" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "education" ("id" uuid NOT NULL DEFAULT uuidv7(), "profile_id" uuid NOT NULL, "position" integer NOT NULL, "school" text NOT NULL DEFAULT '', "degree" text NOT NULL DEFAULT '', "from_month" integer, "from_year" integer, "to_month" integer, "to_year" integer, CONSTRAINT "PK_bf3d38701b3030a8ad634d43bd6" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
       `CREATE UNIQUE INDEX "education_profile_id_position_idx" ON "education"  ("profile_id", "position") `,
     );
     await queryRunner.query(
-      `CREATE TABLE "profile_languages" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "profile_id" uuid NOT NULL, "position" integer NOT NULL, "name" text NOT NULL, "level" text NOT NULL, CONSTRAINT "PK_8256a549ade3e41099f34293a7e" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "profile_languages" ("id" uuid NOT NULL DEFAULT uuidv7(), "profile_id" uuid NOT NULL, "position" integer NOT NULL, "name" text NOT NULL, "level" text NOT NULL, CONSTRAINT "PK_8256a549ade3e41099f34293a7e" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
       `CREATE UNIQUE INDEX "profile_languages_profile_id_position_idx" ON "profile_languages"  ("profile_id", "position") `,

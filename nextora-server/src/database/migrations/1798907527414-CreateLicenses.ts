@@ -5,7 +5,7 @@ export class CreateLicenses1798907527414 implements MigrationInterface {
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      `CREATE TABLE "licenses" ("id" uuid NOT NULL DEFAULT gen_random_uuid(), "profile_id" uuid NOT NULL, "position" integer NOT NULL, "name" text NOT NULL, "issuer" text NOT NULL DEFAULT '', "issued_month" integer NOT NULL, "issued_year" integer NOT NULL, "expires_month" integer, "expires_year" integer, "credential_id" text NOT NULL DEFAULT '', "credential_url" text NOT NULL DEFAULT '', CONSTRAINT "PK_da5021501ce80efa03de6f40086" PRIMARY KEY ("id"))`,
+      `CREATE TABLE "licenses" ("id" uuid NOT NULL DEFAULT uuidv7(), "profile_id" uuid NOT NULL, "position" integer NOT NULL, "name" text NOT NULL, "issuer" text NOT NULL DEFAULT '', "issued_month" integer NOT NULL, "issued_year" integer NOT NULL, "expires_month" integer, "expires_year" integer, "credential_id" text NOT NULL DEFAULT '', "credential_url" text NOT NULL DEFAULT '', CONSTRAINT "PK_da5021501ce80efa03de6f40086" PRIMARY KEY ("id"))`,
     );
     await queryRunner.query(
       `CREATE UNIQUE INDEX "licenses_profile_id_position_idx" ON "licenses"  ("profile_id", "position") `,
