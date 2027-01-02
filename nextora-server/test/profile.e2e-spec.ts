@@ -3,8 +3,11 @@ import type { TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import type { Profile, WorkExperience } from '../src/profile/profile.js';
-import type { ProfileDto } from '../src/profile/profile.schemas.js';
+import type {
+  Profile,
+  WorkExperience,
+} from '../src/modules/profile/profile.js';
+import type { ProfileDto } from '../src/modules/profile/profile.schemas.js';
 import {
   address,
   bootstrapApp,
